@@ -4,8 +4,6 @@
 package healthz
 
 import (
-	"bytes"
-	"errors"
 	"io"
 	"net/http"
 
@@ -37,6 +35,8 @@ type metricsChecker struct {
 	previousMetrics []byte
 }
 
+// TODO(iypetrov): Find out more reliable way to verify if plugin is healthy.
+// ref: https://github.com/gardener/gardener/issues/16433
 func (m *metricsChecker) stallMetrics(_ *http.Request) error {
 	resp, err := http.Get(m.url) // #nosec G704
 	if err != nil {
@@ -50,9 +50,9 @@ func (m *metricsChecker) stallMetrics(_ *http.Request) error {
 		return err
 	}
 
-	if bytes.Equal(m.previousMetrics, body) {
-		return errors.New("the metrics have not been changed since last healthz check")
-	}
+	// if bytes.Equal(m.previousMetrics, body) {
+	// 	return errors.New("the metrics have not been changed since last healthz check")
+	// }
 	m.previousMetrics = body
 
 	return nil
