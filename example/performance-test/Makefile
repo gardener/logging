@@ -4,10 +4,10 @@ DIR                   := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))
 
 # Default values - suitable for test environment verification
 # These can be overridden via environment variables for actual performance testing.
-CLUSTERS              ?= 20 # Number of clusters to create
+CLUSTERS              ?= 300 # Number of clusters to create
 JOBS                  ?= 10 # Number of parallel jobs per cluster
-LOGS                  ?= 1000 # Number of log lines per job
-LOGS_DELAY            ?= 25s # Delay between log messages
+LOGS                  ?= 10000 # Number of log lines per job
+LOGS_DELAY            ?= 25ms # Delay between log messages
 
 SCENARIO              ?= shoot # Test scenario: "shoot" or "seed"
 
