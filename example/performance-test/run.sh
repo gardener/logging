@@ -9,23 +9,6 @@ dir=$(dirname "$0")
 namespace="fluent-bit"
 nameOverride="logging"
 
-# Max concurrent kubectl calls to avoid overwhelming the local machine.
-PARALLEL_LIMIT=${PARALLEL_LIMIT:-20}
-
-# Run a function in batches of PARALLEL_LIMIT to avoid spawning hundreds of
-# concurrent kubectl processes which exhausts local file descriptors/PIDs.
-function run_batched {
-    local fn=$1
-    local -a items=("${@:2}")
-    local i=0 batch_pids=()
-    for item in "${items[@]}"; do
-        "$fn" "$item" &
-        batch_pids+=($!)
-        (( ++i % PARALLEL_LIMIT == 0 )) && { wait "${batch_pids[@]}"; batch_pids=(); }
-    done
-    wait "${batch_pids[@]}"
-}
-
 function create_namespaces {
     local namespace="${1}"
 
@@ -105,10 +88,10 @@ function shoot {
     local -a indices=()
     for ((i=1; i<=clusters; i++)); do indices+=("$i"); done
 
-    run_batched create_namespaces_by_index "${indices[@]}"
-    run_batched create_services "${indices[@]}"
-    run_batched create_clusters "${indices[@]}"
-    run_batched create_jobs_by_index "${indices[@]}"
+    source "$dir/run_batched.sh" create_namespaces_by_index "${indices[@]}"
+    source "$dir/run_batched.sh" create_services "${indices[@]}"
+    source "$dir/run_batched.sh" create_clusters "${indices[@]}"
+    source "$dir/run_batched.sh" create_jobs_by_index "${indices[@]}"
     echo "Generated $clusters clusters"
 }
 

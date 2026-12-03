@@ -6,21 +6,6 @@
 set -eo pipefail
 dir=$(dirname "$0")
 
-PARALLEL_LIMIT=${PARALLEL_LIMIT:-20}
-
-function run_batched {
-    local fn=$1
-    local -a items=("${@:2}")
-    local i=0 batch_pids=()
-    for item in "${items[@]}"; do
-        "$fn" "$item" &
-        batch_pids+=($!)
-        (( ++i % PARALLEL_LIMIT == 0 )) && { wait "${batch_pids[@]}"; batch_pids=(); }
-    done
-    wait "${batch_pids[@]}"
-}
-
-
 function delete_jobs {
     local namespace="${1}"
     kubectl delete jobs --all -n "$namespace" --ignore-not-found
@@ -46,10 +31,10 @@ function shoot {
         clusters+=("shoot--logging--dev-${i}")
     done
 
-    run_batched delete_jobs      "${namespaces[@]}"
-    run_batched delete_services  "${namespaces[@]}"
-    run_batched delete_clusters  "${clusters[@]}"
-    run_batched delete_namespaces "${namespaces[@]}"
+    source "$dir/run_batched.sh" delete_jobs      "${namespaces[@]}"
+    source "$dir/run_batched.sh" delete_services  "${namespaces[@]}"
+    source "$dir/run_batched.sh" delete_clusters  "${clusters[@]}"
+    source "$dir/run_batched.sh" delete_namespaces "${namespaces[@]}"
 
     echo "Deleted $CLUSTERS clusters"
 }
