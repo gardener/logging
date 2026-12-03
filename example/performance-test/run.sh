@@ -9,7 +9,6 @@ dir=$(dirname "$0")
 namespace="fluent-bit"
 nameOverride="logging"
 
-
 function create_namespaces {
     local namespace="${1}"
 
@@ -38,9 +37,10 @@ function create_clusters {
     local shoot_name="dev-${1}"
     local project_namespace="logging"
 
+    kubectl annotate cluster "$cluster_name" kubectl.kubernetes.io/last-applied-configuration- --ignore-not-found 2>/dev/null || true
 
     yq e ".metadata.name = \"$cluster_name\" | .spec.shoot.metadata.name = \"$shoot_name\" | .spec.shoot.metadata.namespace = \"$project_namespace\""  $dir/cluster/cluster.yaml | \
-    kubectl apply -f -
+    kubectl apply --server-side -f -
 }
 
 function create_jobs {
@@ -80,29 +80,19 @@ kubectl wait \
   --namespace ${namespace} \
   deployment/${nameOverride}-otel-collector-shoot
 
+function create_namespaces_by_index { create_namespaces "shoot--logging--dev-${1}"; }
+function create_jobs_by_index       { create_jobs "shoot--logging--dev-${1}"; }
+
 function shoot {
     local clusters=${CLUSTERS:-10}
-    for ((i=1; i<=clusters; i++)); do
-        create_namespaces "shoot--logging--dev-${i}" &
-    done
-    wait
+    local -a indices=()
+    for ((i=1; i<=clusters; i++)); do indices+=("$i"); done
 
-    for ((i=1; i<=clusters; i++)); do
-        create_services "$i" &
-    done
-    wait
-
-
-    for ((i=1; i<=clusters; i++)); do
-        create_clusters "$i" &
-    done
-    wait
-
-    for ((i=1; i<=clusters; i++)); do
-      create_jobs "shoot--logging--dev-${i}" &
-    done
-    wait
-    echo "Generated clusters clusters"
+    source "$dir/run_batched.sh" create_namespaces_by_index "${indices[@]}"
+    source "$dir/run_batched.sh" create_services "${indices[@]}"
+    source "$dir/run_batched.sh" create_clusters "${indices[@]}"
+    source "$dir/run_batched.sh" create_jobs_by_index "${indices[@]}"
+    echo "Generated $clusters clusters"
 }
 
 function seed {

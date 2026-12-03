@@ -6,7 +6,6 @@
 set -eo pipefail
 dir=$(dirname "$0")
 
-
 function delete_jobs {
     local namespace="${1}"
     kubectl delete jobs --all -n "$namespace" --ignore-not-found
@@ -26,25 +25,16 @@ function delete_namespaces {
 }
 
 function shoot {
+    local -a namespaces=() clusters=()
     for ((i=1; i<=CLUSTERS; i++)); do
-        delete_jobs "shoot--logging--dev-${i}" &
+        namespaces+=("shoot--logging--dev-${i}")
+        clusters+=("shoot--logging--dev-${i}")
     done
-    wait
 
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_services "shoot--logging--dev-${i}" &
-    done
-    wait
-
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_clusters "shoot--logging--dev-${i}" &
-    done
-    wait
-
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_namespaces "shoot--logging--dev-${i}" &
-    done
-    wait
+    source "$dir/run_batched.sh" delete_jobs      "${namespaces[@]}"
+    source "$dir/run_batched.sh" delete_services  "${namespaces[@]}"
+    source "$dir/run_batched.sh" delete_clusters  "${clusters[@]}"
+    source "$dir/run_batched.sh" delete_namespaces "${namespaces[@]}"
 
     echo "Deleted $CLUSTERS clusters"
 }
@@ -61,8 +51,6 @@ if [ "$scenario" == "shoot" ]; then
 elif [ "$scenario" == "seed" ]; then
     seed
 else
-    echo "Unknown scenario: $scenario"
-    exit 1
     echo "Unknown scenario: $scenario"
     exit 1
 fi
