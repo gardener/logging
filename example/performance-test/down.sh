@@ -6,6 +6,20 @@
 set -eo pipefail
 dir=$(dirname "$0")
 
+PARALLEL_LIMIT=${PARALLEL_LIMIT:-20}
+
+function run_batched {
+    local fn=$1
+    local -a items=("${@:2}")
+    local i=0 batch_pids=()
+    for item in "${items[@]}"; do
+        "$fn" "$item" &
+        batch_pids+=($!)
+        (( ++i % PARALLEL_LIMIT == 0 )) && { wait "${batch_pids[@]}"; batch_pids=(); }
+    done
+    wait "${batch_pids[@]}"
+}
+
 
 function delete_jobs {
     local namespace="${1}"
@@ -26,25 +40,16 @@ function delete_namespaces {
 }
 
 function shoot {
+    local -a namespaces=() clusters=()
     for ((i=1; i<=CLUSTERS; i++)); do
-        delete_jobs "shoot--logging--dev-${i}" &
+        namespaces+=("shoot--logging--dev-${i}")
+        clusters+=("shoot--logging--dev-${i}")
     done
-    wait
 
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_services "shoot--logging--dev-${i}" &
-    done
-    wait
-
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_clusters "shoot--logging--dev-${i}" &
-    done
-    wait
-
-    for ((i=1; i<=CLUSTERS; i++)); do
-        delete_namespaces "shoot--logging--dev-${i}" &
-    done
-    wait
+    run_batched delete_jobs      "${namespaces[@]}"
+    run_batched delete_services  "${namespaces[@]}"
+    run_batched delete_clusters  "${clusters[@]}"
+    run_batched delete_namespaces "${namespaces[@]}"
 
     echo "Deleted $CLUSTERS clusters"
 }
@@ -61,8 +66,6 @@ if [ "$scenario" == "shoot" ]; then
 elif [ "$scenario" == "seed" ]; then
     seed
 else
-    echo "Unknown scenario: $scenario"
-    exit 1
     echo "Unknown scenario: $scenario"
     exit 1
 fi
