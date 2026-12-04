@@ -88,6 +88,7 @@ func postProcessConfig(config *Config, configMap map[string]any) error {
 		processDynamicHostPath,
 		processQueueSync,
 		processHeaders,
+		validateCompression,
 		buildRetryConfig,
 		buildTLSConfig,
 	}
@@ -170,6 +171,14 @@ func processHeaders(config *Config, configMap map[string]any) error {
 		return fmt.Errorf("failed to parse Headers JSON: %w", err)
 	}
 	config.OTLPConfig.Headers = headerMap
+
+	return nil
+}
+
+func validateCompression(config *Config, _ map[string]any) error {
+	if config.OTLPConfig.Compression < 0 || config.OTLPConfig.Compression > 2 {
+		return fmt.Errorf("invalid Compression value %d: must be between 0 and 2", config.OTLPConfig.Compression)
+	}
 
 	return nil
 }
