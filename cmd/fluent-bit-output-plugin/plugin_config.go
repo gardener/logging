@@ -139,13 +139,8 @@ func configToStringMap(ctx unsafe.Pointer) map[string]string {
 // using its Go field name as the key. Other nested structs are logged as a single
 // aggregate entry.
 func dumpConfiguration(cfg reflect.Value) {
-	for b := range cfg.NumField() {
-		bucket := cfg.Field(b)
-
-		for i := range bucket.NumField() {
-			field := bucket.Type().Field(i)
-			fval := bucket.Field(i)
-
+	for _, bucket := range cfg.Fields() {
+		for field, fval := range bucket.Fields() {
 			if field.Type.Kind() == reflect.Pointer {
 				if !fval.IsNil() {
 					app.Inst().Logger.Info("[flb-go]", field.Name, "configured")
