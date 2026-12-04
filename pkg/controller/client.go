@@ -28,15 +28,21 @@ const (
 	clusterStateRestore     clusterState = "restore"
 )
 
-type target struct {
+type shootTarget struct {
 	client api.Output
 	mute   bool
-	conf   *config.ControllerClientConfiguration
+	conf   *config.ShootControllerClientConfiguration
+}
+
+type seedTarget struct {
+	client api.Output
+	mute   bool
+	conf   *config.SeedControllerClientConfiguration
 }
 
 type controllerClient struct {
-	shootTarget target
-	seedTarget  target
+	shootTarget shootTarget
+	seedTarget  seedTarget
 	state       clusterState
 	logger      logr.Logger
 	name        string

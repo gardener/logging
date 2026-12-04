@@ -62,12 +62,12 @@ var _ = Describe("Controller Client", func() {
 		Expect(err).ToNot(HaveOccurred())
 
 		ctlClient = controllerClient{
-			shootTarget: target{
+			shootTarget: shootTarget{
 				client: shootClient,
 				mute:   false,
 				conf:   nil,
 			},
-			seedTarget: target{
+			seedTarget: seedTarget{
 				client: seedClient,
 				mute:   false,
 				conf:   nil,
@@ -164,8 +164,8 @@ var _ = Describe("Controller Client", func() {
 	type setStateArgs struct {
 		inputState        clusterState
 		currentState      clusterState
-		seedClientConfig  *config.ControllerClientConfiguration
-		shootClientConfig *config.ControllerClientConfiguration
+		seedClientConfig  *config.SeedControllerClientConfiguration
+		shootClientConfig *config.ShootControllerClientConfiguration
 		want              struct {
 			muteShootClient bool
 			muteSeedClient  bool

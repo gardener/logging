@@ -251,7 +251,7 @@ func createPluginConfig(tmpDir string) *config.Config {
 			},
 		},
 		ControllerConfig: config.ControllerConfig{
-			CtlSyncTimeout:    10 * time.Second,
+			ControllerSyncTimeout:    10 * time.Second,
 			DynamicHostPrefix: "http://logging.",
 			DynamicHostSuffix: ".svc:4318/v1/logs",
 			DynamicHostPath: map[string]any{

@@ -9,50 +9,64 @@ import (
 
 // ControllerConfig hold the configuration fot the Vali client controller
 type ControllerConfig struct {
-	CtlSyncTimeout   time.Duration  `mapstructure:"ControllerSyncTimeout"`
+	ControllerSyncTimeout   time.Duration  `mapstructure:"controller_sync_timeout"`
 	DynamicHostPath  map[string]any `mapstructure:"-"`
-	DynamicHostRegex string         `mapstructure:"DynamicHostRegex"`
+	DynamicHostRegex string         `mapstructure:"dynamic_host_regex"`
 	// DynamicHostPrefix is the prefix of the dynamic host endpoint
-	DynamicHostPrefix string `mapstructure:"DynamicHostPrefix"`
+	DynamicHostPrefix string `mapstructure:"dynamic_host_prefix"`
 	// DynamicHostSuffix is the suffix of the dynamic host endpoint
-	DynamicHostSuffix string `mapstructure:"DynamicHostSuffix"`
+	DynamicHostSuffix string `mapstructure:"dynamic_host_suffix"`
 	// ShootControllerClientConfig configure to whether to send or not the log to the shoot backend for a particular shoot state.
-	ShootControllerClientConfig ControllerClientConfiguration `mapstructure:"-"`
+	ShootControllerClientConfig ShootControllerClientConfiguration `mapstructure:",squash"`
 	// SeedControllerClientConfig configure to whether to send or not the log to the seed backend for a particular shoot state.
-	SeedControllerClientConfig ControllerClientConfiguration `mapstructure:"-"`
+	SeedControllerClientConfig SeedControllerClientConfiguration `mapstructure:",squash"`
 
 	// WatchOpenTelemetryCollector enables watching OpenTelemetryCollector resources instead of Cluster resources.
 	// When enabled, the controller creates dynamic clients based on OpenTelemetryCollector resources
 	// instead of Gardener Cluster resources. This is mutually exclusive with Cluster watching.
 	// Default: false (Cluster mode)
-	WatchOpenTelemetryCollector bool `mapstructure:"WatchOpenTelemetryCollector"`
+	WatchOpenTelemetryCollector bool `mapstructure:"watch_open_telemetry_collector"`
 	// OpenTelemetryCollectorLabelSelector is a label selector to filter OpenTelemetryCollector resources.
 	// Only collectors matching this selector will be considered for dynamic client creation.
 	// Example: "app.kubernetes.io/managed-by=gardener"
-	OpenTelemetryCollectorLabelSelector string `mapstructure:"OpenTelemetryCollectorLabelSelector"`
+	OpenTelemetryCollectorLabelSelector string `mapstructure:"open_telemetry_collector_label_selector"`
 	// OpenTelemetryCollectorNamespaceLabelSelector is a label selector to filter namespaces.
 	// Only OpenTelemetryCollector resources in namespaces matching this selector will be considered.
 	// Additionally, the namespace name must match DynamicHostRegex.
 	// When empty, all namespaces are considered (no filtering).
-	OpenTelemetryCollectorNamespaceLabelSelector string `mapstructure:"OpenTelemetryCollectorNamespaceLabelSelector"`
+	OpenTelemetryCollectorNamespaceLabelSelector string `mapstructure:"open_telemetry_collector_namespace_label_selector"`
 }
 
-// ControllerClientConfiguration contains flags which
-// mutes/unmutes Shoot's and Seed Vali for a given Shoot state.
-type ControllerClientConfiguration struct {
-	SendLogsWhenIsInCreationState    bool
-	SendLogsWhenIsInReadyState       bool
-	SendLogsWhenIsInHibernatingState bool
-	SendLogsWhenIsInHibernatedState  bool
-	SendLogsWhenIsInWakingState      bool
-	SendLogsWhenIsInDeletionState    bool
-	SendLogsWhenIsInDeletedState     bool
-	SendLogsWhenIsInRestoreState     bool
-	SendLogsWhenIsInMigrationState   bool
+// ShootControllerClientConfiguration contains flags which
+// mutes/unmutes Shoot's Vali for a given Shoot state.
+type ShootControllerClientConfiguration struct {
+	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_shoot_when_is_in_creation_state"`
+	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_shoot_when_is_in_ready_state"`
+	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernating_state"`
+	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernated_state"`
+	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_shoot_when_is_in_waking_state"`
+	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_shoot_when_is_in_deletion_state"`
+	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_shoot_when_is_in_deleted_state"`
+	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_shoot_when_is_in_restore_state"`
+	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_shoot_when_is_in_migration_state"`
+}
+
+// SeedControllerClientConfiguration contains flags which
+// mutes/unmutes Seed's Vali for a given Shoot state.
+type SeedControllerClientConfiguration struct {
+	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_creation_state"`
+	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_ready_state"`
+	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernating_state"`
+	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernated_state"`
+	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_waking_state"`
+	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deletion_state"`
+	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deleted_state"`
+	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_restore_state"`
+	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_migration_state"`
 }
 
 // SeedControllerClientConfig is the default controller client configuration
-var SeedControllerClientConfig = ControllerClientConfiguration{
+var SeedControllerClientConfig = SeedControllerClientConfiguration{
 	SendLogsWhenIsInCreationState:    true,
 	SendLogsWhenIsInReadyState:       false,
 	SendLogsWhenIsInHibernatingState: false,
@@ -65,7 +79,7 @@ var SeedControllerClientConfig = ControllerClientConfiguration{
 }
 
 // ShootControllerClientConfig is the main controller client configuration
-var ShootControllerClientConfig = ControllerClientConfiguration{
+var ShootControllerClientConfig = ShootControllerClientConfiguration{
 	SendLogsWhenIsInCreationState:    true,
 	SendLogsWhenIsInReadyState:       true,
 	SendLogsWhenIsInHibernatingState: false,
