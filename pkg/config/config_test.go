@@ -192,11 +192,11 @@ var _ = Describe("Config", func() {
 
 		It("should parse config with OTLP TLS configuration", func() {
 			configMap := map[string]any{
-				"endpoint":                "https://otel-collector.example.com:4317",
-				"tls_server_name":         "otel.example.com",
+				"endpoint":                 "https://otel-collector.example.com:4317",
+				"tls_server_name":          "otel.example.com",
 				"tls_insecure_skip_verify": "false",
-				"tls_min_version":         "1.2",
-				"tls_max_version":         "1.3",
+				"tls_min_version":          "1.2",
+				"tls_max_version":          "1.3",
 			}
 
 			cfg, err := config.ParseConfig(configMap)
@@ -358,8 +358,8 @@ var _ = Describe("Config", func() {
 				"hostname_value": "${NODE_NAME}",
 
 				"fallback_to_tag_when_metadata_is_missing": "true",
-				"tag_key":                                  "tag",
-				"drop_log_entry_without_k8s_metadata":      "true",
+				"tag_key":                             "tag",
+				"drop_log_entry_without_k8s_metadata": "true",
 			}
 
 			cfg, err := config.ParseConfigFromStringMap(stringMap)

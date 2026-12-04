@@ -9,9 +9,9 @@ import (
 
 // ControllerConfig hold the configuration fot the Vali client controller
 type ControllerConfig struct {
-	ControllerSyncTimeout   time.Duration  `mapstructure:"controller_sync_timeout"`
-	DynamicHostPath  map[string]any `mapstructure:"-"`
-	DynamicHostRegex string         `mapstructure:"dynamic_host_regex"`
+	ControllerSyncTimeout time.Duration  `mapstructure:"controller_sync_timeout"`
+	DynamicHostPath       map[string]any `mapstructure:"-"`
+	DynamicHostRegex      string         `mapstructure:"dynamic_host_regex"`
 	// DynamicHostPrefix is the prefix of the dynamic host endpoint
 	DynamicHostPrefix string `mapstructure:"dynamic_host_prefix"`
 	// DynamicHostSuffix is the suffix of the dynamic host endpoint

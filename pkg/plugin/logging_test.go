@@ -393,10 +393,10 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					ControllerSyncTimeout:    5 * time.Second,
-					DynamicHostPrefix: "http://logging.",
-					DynamicHostSuffix: ".svc:4318/v1/logs",
-					DynamicHostRegex:  `^shoot--.*`,
+					ControllerSyncTimeout: 5 * time.Second,
+					DynamicHostPrefix:     "http://logging.",
+					DynamicHostSuffix:     ".svc:4318/v1/logs",
+					DynamicHostRegex:      `^shoot--.*`,
 					DynamicHostPath: map[string]any{
 						"kubernetes": map[string]any{
 							"namespace_name": "namespace",
@@ -663,10 +663,10 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					ControllerSyncTimeout:    5 * time.Second,
-					DynamicHostPrefix: "http://logging.",
-					DynamicHostSuffix: ".svc:4318/v1/logs",
-					DynamicHostRegex:  `^shoot--.*`,
+					ControllerSyncTimeout: 5 * time.Second,
+					DynamicHostPrefix:     "http://logging.",
+					DynamicHostSuffix:     ".svc:4318/v1/logs",
+					DynamicHostRegex:      `^shoot--.*`,
 					DynamicHostPath: map[string]any{
 						"kubernetes": map[string]any{
 							"namespace_name": "namespace",
@@ -893,7 +893,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					ControllerSyncTimeout:              5 * time.Second,
+					ControllerSyncTimeout:       5 * time.Second,
 					DynamicHostPrefix:           "http://logging.",
 					DynamicHostSuffix:           ".svc:4318/v1/logs",
 					DynamicHostRegex:            `^shoot--.*`,

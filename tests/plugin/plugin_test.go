@@ -251,9 +251,9 @@ func createPluginConfig(tmpDir string) *config.Config {
 			},
 		},
 		ControllerConfig: config.ControllerConfig{
-			ControllerSyncTimeout:    10 * time.Second,
-			DynamicHostPrefix: "http://logging.",
-			DynamicHostSuffix: ".svc:4318/v1/logs",
+			ControllerSyncTimeout: 10 * time.Second,
+			DynamicHostPrefix:     "http://logging.",
+			DynamicHostSuffix:     ".svc:4318/v1/logs",
 			DynamicHostPath: map[string]any{
 				"kubernetes": map[string]any{
 					"namespace_name": "",
