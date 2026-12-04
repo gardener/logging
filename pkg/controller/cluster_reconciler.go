@@ -204,7 +204,7 @@ func buildClusterReconciler(
 	}()
 
 	// Wait for cache to sync
-	syncCtx, syncCancel := context.WithTimeout(ctlCtx, conf.ControllerConfig.CtlSyncTimeout)
+	syncCtx, syncCancel := context.WithTimeout(ctlCtx, conf.ControllerConfig.ControllerSyncTimeout)
 	defer syncCancel()
 
 	if !mgr.GetCache().WaitForCacheSync(syncCtx) {
@@ -381,12 +381,12 @@ func (r *clusterReconciler) newControllerClient(clusterName string, clientConf *
 	}
 
 	c := &controllerClient{
-		shootTarget: target{
+		shootTarget: shootTarget{
 			client: shootClient,
 			mute:   !r.conf.ControllerConfig.ShootControllerClientConfig.SendLogsWhenIsInCreationState,
 			conf:   &r.conf.ControllerConfig.ShootControllerClientConfig,
 		},
-		seedTarget: target{
+		seedTarget: seedTarget{
 			client: r.seedClient,
 			mute:   !r.conf.ControllerConfig.SeedControllerClientConfig.SendLogsWhenIsInCreationState,
 			conf:   &r.conf.ControllerConfig.SeedControllerClientConfig,

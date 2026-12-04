@@ -192,7 +192,7 @@ func buildOpenTelemetryCollectorReconciler(
 	}()
 
 	// Wait for cache to sync
-	syncCtx, syncCancel := context.WithTimeout(ctlCtx, conf.ControllerConfig.CtlSyncTimeout)
+	syncCtx, syncCancel := context.WithTimeout(ctlCtx, conf.ControllerConfig.ControllerSyncTimeout)
 	defer syncCancel()
 
 	if !mgr.GetCache().WaitForCacheSync(syncCtx) {

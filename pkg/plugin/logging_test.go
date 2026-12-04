@@ -393,10 +393,10 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					CtlSyncTimeout:    5 * time.Second,
-					DynamicHostPrefix: "http://logging.",
-					DynamicHostSuffix: ".svc:4318/v1/logs",
-					DynamicHostRegex:  `^shoot--.*`,
+					ControllerSyncTimeout: 5 * time.Second,
+					DynamicHostPrefix:     "http://logging.",
+					DynamicHostSuffix:     ".svc:4318/v1/logs",
+					DynamicHostRegex:      `^shoot--.*`,
 					DynamicHostPath: map[string]any{
 						"kubernetes": map[string]any{
 							"namespace_name": "namespace",
@@ -663,22 +663,22 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					CtlSyncTimeout:    5 * time.Second,
-					DynamicHostPrefix: "http://logging.",
-					DynamicHostSuffix: ".svc:4318/v1/logs",
-					DynamicHostRegex:  `^shoot--.*`,
+					ControllerSyncTimeout: 5 * time.Second,
+					DynamicHostPrefix:     "http://logging.",
+					DynamicHostSuffix:     ".svc:4318/v1/logs",
+					DynamicHostRegex:      `^shoot--.*`,
 					DynamicHostPath: map[string]any{
 						"kubernetes": map[string]any{
 							"namespace_name": "namespace",
 						},
 					},
-					ShootControllerClientConfig: config.ControllerClientConfiguration{
+					ShootControllerClientConfig: config.ShootControllerClientConfiguration{
 						SendLogsWhenIsInCreationState:   true,
 						SendLogsWhenIsInReadyState:      true,
 						SendLogsWhenIsInDeletionState:   false,
 						SendLogsWhenIsInHibernatedState: false,
 					},
-					SeedControllerClientConfig: config.ControllerClientConfiguration{
+					SeedControllerClientConfig: config.SeedControllerClientConfiguration{
 						SendLogsWhenIsInCreationState:   true,
 						SendLogsWhenIsInReadyState:      false,
 						SendLogsWhenIsInDeletionState:   true,
@@ -893,7 +893,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					LogLevel:  "info",
 				},
 				ControllerConfig: config.ControllerConfig{
-					CtlSyncTimeout:              5 * time.Second,
+					ControllerSyncTimeout:       5 * time.Second,
 					DynamicHostPrefix:           "http://logging.",
 					DynamicHostSuffix:           ".svc:4318/v1/logs",
 					DynamicHostRegex:            `^shoot--.*`,
