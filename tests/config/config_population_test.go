@@ -34,17 +34,10 @@ var expectedFields = [][2]string{
 	{"DynamicHostRegex", "^shoot-"},
 	{"HostnameValue", "test-host"},
 	{"Origin", "test-origin"},
-	// Kubernetes metadata
-	{"FallbackToTagWhenMetadataIsMissing", "true"},
-	{"DropLogEntryWithoutK8sMetadata", "true"},
-	{"TagKey", "custom_tag"},
-	{"TagPrefix", `custom\\.prefix`},
-	{"TagExpression", `\\.([^_]+)_([^_]+)_(.+)-([a-z0-9]{64})\\.log$`},
-	// DQue config
-	{"DQueDir", "/tmp/test-dque"},
-	{"DQueSegmentSize", "100"},
-	{"DQueSync", "true"},
-	{"DQueName", "test-queue"},
+	// Kubernetes metadata (aggregated, squashed sub-struct logged as one line)
+	{"KubernetesMetadata", `{FallbackToTagWhenMetadataIsMissing:true DropLogEntryWithoutK8sMetadata:true TagKey:custom_tag TagPrefix:custom\\.prefix TagExpression:\\.([^_]+)_([^_]+)_(.+)-([a-z0-9]{64})\\.log$}`},
+	// DQue config (aggregated, squashed sub-struct logged as one line)
+	{"DQueConfig", "{DQueDir:/tmp/test-dque DQueSegmentSize:100 DQueSync:true DQueName:test-queue}"},
 	// Controller config
 	{"ControllerSyncTimeout", "2m0s"},
 	{"WatchOpenTelemetryCollector", "true"},
