@@ -165,13 +165,12 @@ govulncheck:
 		exit 1; \
 	fi
 
-.PHONY: govulncheck-fix
-govulncheck-fix:
-	@$(GO_TOOL) govulncheck -json ./... | \
-		jq -r '.finding | select(.trace[0].module and .fixed_version) | "\(.trace[0].module)@\(.fixed_version)"' | \
-		sort -u | \
-		xargs -I{} sh -c '$(GOCMD) get {} || true'
+.PHONY: update-dependencies
+update-dependencies:
+	@$(GOCMD) get go@latest toolchain@latest
+	@$(GOCMD) get -u ./...
 	@$(GOCMD) mod tidy
+	@GO_VERSION=$$(awk '/^go /{print $$2}' go.mod) && sed -i -E "s|^(FROM golang:)[0-9.]+|\1$$GO_VERSION|" Dockerfile
 
 .PHONY: verify
 verify: check check-go-fix test
