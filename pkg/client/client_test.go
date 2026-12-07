@@ -29,12 +29,8 @@ var _ = ginkgov2.Describe("Client", func() {
 		ControllerConfig: config.ControllerConfig{
 			DynamicHostPrefix: "localhost",
 			DynamicHostSuffix: ":4317",
-			DynamicHostPath: map[string]any{
-				"kubernetes": map[string]any{
-					"namespace_name": "namespace",
-				},
-			},
-			DynamicHostRegex: "shoot--",
+			DynamicHostPath:   `{"kubernetes": {"namespace_name": "namespace"}}`,
+			DynamicHostRegex:  "shoot--",
 		},
 	}
 

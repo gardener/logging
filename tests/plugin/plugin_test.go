@@ -232,7 +232,7 @@ func createPluginConfig(tmpDir string) *config.Config {
 			DQueConfig: config.DQueConfig{
 				DQueDir:         tmpDir,
 				DQueSegmentSize: 500,
-				DQueSync:        false,
+				DQueSync:        "normal",
 				DQueName:        "dque",
 			},
 		},
@@ -249,14 +249,10 @@ func createPluginConfig(tmpDir string) *config.Config {
 			},
 		},
 		ControllerConfig: config.ControllerConfig{
-			ControllerSyncTimeout: 10 * time.Second,
-			DynamicHostPrefix:     "http://logging.",
-			DynamicHostSuffix:     ".svc:4318/v1/logs",
-			DynamicHostPath: map[string]any{
-				"kubernetes": map[string]any{
-					"namespace_name": "",
-				},
-			},
+			ControllerSyncTimeout:       10 * time.Second,
+			DynamicHostPrefix:           "http://logging.",
+			DynamicHostSuffix:           ".svc:4318/v1/logs",
+			DynamicHostPath:             `{"kubernetes": {"namespace_name": ""}}`,
 			DynamicHostRegex:            `^shoot--[a-z]+--.+$`,
 			ShootControllerClientConfig: config.ShootControllerClientConfig,
 			SeedControllerClientConfig:  config.SeedControllerClientConfig,

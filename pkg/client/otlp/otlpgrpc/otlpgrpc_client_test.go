@@ -35,7 +35,7 @@ var _ = Describe("OTLPGRPCClient", func() {
 				Insecure:    true,
 				Compression: 0,
 				Timeout:     30 * time.Second,
-				Headers:     make(map[string]string),
+				Headers:     "",
 				DQueConfig: config.DQueConfig{
 					DQueDir:         GinkgoT().TempDir(),
 					DQueSegmentSize: config.DefaultDQueConfig.DQueSegmentSize,
@@ -73,7 +73,6 @@ var _ = Describe("OTLPGRPCClient", func() {
 
 		It("should handle TLS configuration", func() {
 			cfg.OTLPConfig.Insecure = false
-			cfg.OTLPConfig.TLSConfig = nil // No TLS config, will use system defaults
 
 			client, err := otlpgrpc.New(context.Background(), cfg, logger, testMetrics, nil)
 			Expect(err).ToNot(HaveOccurred())

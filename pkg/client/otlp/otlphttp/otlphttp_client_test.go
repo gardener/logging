@@ -35,7 +35,7 @@ var _ = Describe("OTLPHTTPClient", func() {
 				Insecure:    true,
 				Compression: 0,
 				Timeout:     30 * time.Second,
-				Headers:     make(map[string]string),
+				Headers:     "",
 				DQueConfig: config.DQueConfig{
 					DQueDir:         GinkgoT().TempDir(),
 					DQueSegmentSize: config.DefaultDQueConfig.DQueSegmentSize,
@@ -73,7 +73,6 @@ var _ = Describe("OTLPHTTPClient", func() {
 
 		It("should handle TLS configuration", func() {
 			cfg.OTLPConfig.Insecure = false
-			cfg.OTLPConfig.TLSConfig = nil // No TLS config, will use system defaults
 
 			client, err := otlphttp.New(context.Background(), cfg, logger, testMetrics, nil)
 			Expect(err).ToNot(HaveOccurred())
@@ -84,10 +83,7 @@ var _ = Describe("OTLPHTTPClient", func() {
 		})
 
 		It("should handle custom headers", func() {
-			cfg.OTLPConfig.Headers = map[string]string{
-				"X-API-Key":    "secret-key",
-				"X-Custom-Hdr": "custom-value",
-			}
+			cfg.OTLPConfig.Headers = `{"X-API-Key": "secret-key", "X-Custom-Hdr": "custom-value"}`
 
 			client, err := otlphttp.New(context.Background(), cfg, logger, testMetrics, nil)
 			Expect(err).ToNot(HaveOccurred())
@@ -113,7 +109,6 @@ var _ = Describe("OTLPHTTPClient", func() {
 			cfg.OTLPConfig.RetryInitialInterval = 5 * time.Second
 			cfg.OTLPConfig.RetryMaxInterval = 30 * time.Second
 			cfg.OTLPConfig.RetryMaxElapsedTime = time.Minute
-			cfg.OTLPConfig.RetryConfig = &config.RetryConfig{}
 
 			client, err := otlphttp.New(context.Background(), cfg, logger, testMetrics, nil)
 			Expect(err).ToNot(HaveOccurred())

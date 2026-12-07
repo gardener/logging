@@ -108,7 +108,7 @@ func (f *BatchProcessorFactory) createDQueProcessor(
 		WithDQueueDir(dQueueDir),
 		WithDQueueName(clientName),
 		WithDQueueSegmentSize(cfg.OTLPConfig.DQueConfig.DQueSegmentSize),
-		WithDQueueSync(cfg.OTLPConfig.DQueConfig.DQueSync),
+		WithDQueueSync(cfg.OTLPConfig.DQueConfig.IsSync()),
 		WithMaxQueueSize(cfg.OTLPConfig.DQueBatchProcessorMaxQueueSize),
 		WithMaxBatchSize(cfg.OTLPConfig.DQueBatchProcessorMaxBatchSize),
 		WithExportTimeout(cfg.OTLPConfig.DQueBatchProcessorExportTimeout),

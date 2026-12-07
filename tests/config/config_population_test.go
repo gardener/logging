@@ -28,7 +28,7 @@ var expectedFields = [][2]string{
 	{"SeedType", "otlp_http"},
 	{"ShootType", "otlp_grpc"},
 	// Plugin config
-	{"DynamicHostPath", "map[kubernetes:map[namespace_name:namespace]]"},
+	{"DynamicHostPath", `{\"kubernetes\": {\"namespace_name\": \"namespace\"}}`},
 	{"DynamicHostPrefix", "logging."},
 	{"DynamicHostSuffix", ".svc.cluster.local:4317"},
 	{"DynamicHostRegex", "^shoot-"},
@@ -37,7 +37,7 @@ var expectedFields = [][2]string{
 	// Kubernetes metadata (aggregated, squashed sub-struct logged as one line)
 	{"KubernetesMetadata", `{FallbackToTagWhenMetadataIsMissing:true DropLogEntryWithoutK8sMetadata:true TagKey:custom_tag TagPrefix:custom\\.prefix TagExpression:\\.([^_]+)_([^_]+)_(.+)-([a-z0-9]{64})\\.log$}`},
 	// DQue config (aggregated, squashed sub-struct logged as one line)
-	{"DQueConfig", "{DQueDir:/tmp/test-dque DQueSegmentSize:100 DQueSync:true DQueName:test-queue}"},
+	{"DQueConfig", "{DQueDir:/tmp/test-dque DQueSegmentSize:100 DQueSync:full DQueName:test-queue}"},
 	// Controller config
 	{"ControllerSyncTimeout", "2m0s"},
 	{"WatchOpenTelemetryCollector", "true"},
@@ -54,13 +54,12 @@ var expectedFields = [][2]string{
 	{"Insecure", "true"},
 	{"Compression", "1"},
 	{"Timeout", "10s"},
-	{"Headers", "map[]"},
+	{"Headers", ""},
 	// Retry config
 	{"RetryEnabled", "true"},
 	{"RetryInitialInterval", "2s"},
 	{"RetryMaxInterval", "1m0s"},
 	{"RetryMaxElapsedTime", "5m0s"},
-	{"RetryConfig", "configured"},
 	// HTTP proxy
 	{"HTTPProxy", "http://proxy.example.com:8080"},
 	// TLS config
@@ -71,7 +70,6 @@ var expectedFields = [][2]string{
 	{"TLSInsecureSkipVerify", "true"},
 	{"TLSMinVersion", "1.2"},
 	{"TLSMaxVersion", "1.3"},
-	{"TLSConfig", "configured"},
 	// Throttle config
 	{"ThrottleEnabled", "true"},
 	{"ThrottleRequestsPerSec", "50"},
@@ -129,7 +127,7 @@ var _ = Describe("Config population", func() {
 				Context:    buildDir,
 				Dockerfile: "Dockerfile",
 				KeepImage:  false,
-				WaitingFor: wait.ForLog("TLSConfig").WithStartupTimeout(60 * time.Second),
+				WaitingFor: wait.ForLog("Plugin Config End").WithStartupTimeout(60 * time.Second),
 				Started:    true,
 			})
 			Expect(err).NotTo(HaveOccurred())
