@@ -8,7 +8,7 @@ image:
   imagePullSecrets: []
 
 fluentBit:
-  image: ghcr.io/fluent/fluent-operator/fluent-bit:v5.1.5
+  image: ghcr.io/fluent/fluent-operator/fluent-bit:latest
 
   livenessProbe:
     failureThreshold: 5
@@ -68,7 +68,7 @@ fluentBit:
         name: metrics-plugin
 
 plutono:
-  image: ghcr.io/credativ/plutono:v7.5.42
+  image: ghcr.io/credativ/plutono:latest
   ports:
     - name: web
       containerPort: 3000
@@ -87,7 +87,7 @@ plutono:
   volumes: [] # additional volumes to add to the Deployment
 
 prometheus:
-  image: quay.io/prometheus/prometheus:v3.8.1
+  image: quay.io/prometheus/prometheus:latest
 
   livenessProbe:
     failureThreshold: 6
@@ -146,7 +146,7 @@ prometheus:
   volumes: [] # additional volumes to add to the StatefulSet
 
 victorialogs:
-  image: quay.io/victoriametrics/victoria-logs:v1.52.0
+  image: quay.io/victoriametrics/victoria-logs:latest
   livenessProbe:
     failureThreshold: 10
     initialDelaySeconds: 30
@@ -197,7 +197,7 @@ victorialogs:
   volumes: [] # additional volumes to add to the StatefulSet
 
 otelCollector:
-  image: otel/opentelemetry-collector-contrib:0.164.1
+  image: otel/opentelemetry-collector-contrib:latest
   replicas: 1
 
   livenessProbe:
