@@ -150,7 +150,7 @@ func buildClusterReconciler(
 							}
 							if cluster, ok := obj.(*extensionsv1alpha1.Cluster); ok {
 								cluster.Spec.CloudProfile = runtime.RawExtension{}
-								cluster.Spec.Seed = runtime.RawExtension{}
+								cluster.Spec.Seed = nil
 							}
 
 							return obj, nil

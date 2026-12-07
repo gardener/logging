@@ -26,10 +26,8 @@ func TestOutputPlugin(t *testing.T) {
 				namespaceName := fmt.Sprintf("shoot--logging--%s", shootName)
 
 				job := &batchv1.Job{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "log-generator",
-						Namespace: namespaceName,
-					},
+					Name:      "log-generator",
+					Namespace: namespaceName,
 					Spec: batchv1.JobSpec{
 						Template: corev1.PodTemplateSpec{
 							ObjectMeta: metav1.ObjectMeta{
@@ -180,10 +178,8 @@ func TestOutputPlugin(t *testing.T) {
 				namespaceName := fmt.Sprintf("shoot--logging--%s", shootName)
 
 				job := &batchv1.Job{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "log-generator",
-						Namespace: namespaceName,
-					},
+					Name:      "log-generator",
+					Namespace: namespaceName,
 				}
 
 				if err := cfg.Client().Resources(namespaceName).Delete(ctx, job, func(options *metav1.DeleteOptions) {
@@ -202,10 +198,8 @@ func TestOutputPlugin(t *testing.T) {
 		Setup(func(ctx context.Context, t *testing.T, cfg *envconf.Config) context.Context {
 			// create 1 job with 1 logger instance in fluent-bit namespace, each logger generates 1000 logs
 			job := &batchv1.Job{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "log-generator-seed",
-					Namespace: namespace,
-				},
+				Name:      "log-generator-seed",
+				Namespace: namespace,
 				Spec: batchv1.JobSpec{
 					Template: corev1.PodTemplateSpec{
 						ObjectMeta: metav1.ObjectMeta{
@@ -276,10 +270,8 @@ func TestOutputPlugin(t *testing.T) {
 		Teardown(func(ctx context.Context, t *testing.T, cfg *envconf.Config) context.Context {
 			// clean up created jobs and logger instances
 			job := &batchv1.Job{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "log-generator-seed",
-					Namespace: namespace,
-				},
+				Name:      "log-generator-seed",
+				Namespace: namespace,
 			}
 
 			if err := cfg.Client().Resources(namespace).Delete(ctx, job, func(options *metav1.DeleteOptions) {

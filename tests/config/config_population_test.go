@@ -126,15 +126,11 @@ var _ = Describe("Config population", func() {
 			Expect(os.WriteFile(filepath.Join(buildDir, "Dockerfile"), df.Bytes(), 0o600)).To(Succeed())
 
 			container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-				ContainerRequest: testcontainers.ContainerRequest{
-					FromDockerfile: testcontainers.FromDockerfile{
-						Context:    buildDir,
-						Dockerfile: "Dockerfile",
-						KeepImage:  false,
-					},
-					WaitingFor: wait.ForLog("TLSConfig").WithStartupTimeout(60 * time.Second),
-				},
-				Started: true,
+				Context:    buildDir,
+				Dockerfile: "Dockerfile",
+				KeepImage:  false,
+				WaitingFor: wait.ForLog("TLSConfig").WithStartupTimeout(60 * time.Second),
+				Started:    true,
 			})
 			Expect(err).NotTo(HaveOccurred())
 			defer func() { _ = container.Terminate(context.Background()) }()
