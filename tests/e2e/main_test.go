@@ -16,7 +16,7 @@ import (
 
 const (
 	victoriaLogsImage    = "quay.io/victoriametrics/victoria-logs:v1.52.0"
-	fluentBitImage       = "ghcr.io/fluent/fluent-operator/fluent-bit:v5.1.1"
+	fluentBitImage       = "ghcr.io/fluent/fluent-operator/fluent-bit:v5.2.1"
 	fluentBitPluginImage = "fluent-bit-plugin:e2e"
 	eventLoggerImage     = "event-logger:e2e"
 	namespace            = "fluent-bit"

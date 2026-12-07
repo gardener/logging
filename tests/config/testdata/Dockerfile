@@ -6,7 +6,7 @@ RUN apk add --no-cache openssl && \
     openssl req -new -key /test.key -subj "/CN=test-server" -out /test.csr && \
     openssl x509 -req -in /test.csr -CA /ca.crt -CAkey /ca.key -CAcreateserial -days 10000 -sha256 -out /test.crt
 
-FROM ghcr.io/fluent/fluent-operator/fluent-bit:v5.1.1
+FROM ghcr.io/fluent/fluent-operator/fluent-bit:v5.2.1
 COPY --from=certs /test.crt /etc/ssl/certs/test.crt
 COPY --from=certs /test.key /etc/ssl/private/test.key
 COPY --from=certs /test.crt /etc/ssl/certs/ca.crt
