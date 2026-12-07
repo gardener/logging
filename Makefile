@@ -170,6 +170,9 @@ update-dependencies:
 	@$(GOCMD) get go@latest toolchain@latest
 	@$(GOCMD) get -u ./...
 	@$(GOCMD) mod tidy
+	@cd $(TOOLS_DIR) && $(GOCMD) get go@latest toolchain@latest
+	@cd $(TOOLS_DIR) && $(GOCMD) get -u ./...
+	@cd $(TOOLS_DIR) && $(GOCMD) mod tidy
 	@GO_VERSION=$$(awk '/^go /{print $$2}' go.mod) && sed -i -E "s|^(FROM golang:)[0-9.]+|\1$$GO_VERSION|" Dockerfile
 
 .PHONY: verify
