@@ -48,7 +48,12 @@ func New(ctx context.Context, cfg config.Config, logger logr.Logger, m *metrics.
 
 	// Build blocking OTLP HTTP exporter configuration
 	configBuilder := NewConfigBuilder(cfg)
-	exporterOpts := configBuilder.Build()
+	exporterOpts, err := configBuilder.Build()
+	if err != nil {
+		cancel()
+
+		return nil, fmt.Errorf("failed to build OTLP HTTP exporter options: %w", err)
+	}
 
 	// Create blocking OTLP HTTP exporter
 	exporter, err := otlploghttp.New(clientCtx, exporterOpts...)

@@ -4,12 +4,7 @@
 package config
 
 import (
-	"crypto/tls"
-	"crypto/x509"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/go-viper/mapstructure/v2"
@@ -81,16 +76,20 @@ func ParseConfigFromStringMap(configMap map[string]string) (*Config, error) {
 	return ParseConfig(interfaceMap)
 }
 
-// postProcessConfig handles complex field processing that can't be done with simple mapping
+// postProcessConfig validates the raw configuration values that back derived
+// artifacts. The artifacts themselves (retry config, TLS config, parsed headers,
+// parsed dynamic host path, dque sync mode) are produced on demand by methods on
+// the config structs; here we only run their validation so a bad config is rejected
+// at parse time (fail-fast) rather than when a client is later constructed.
 func postProcessConfig(config *Config, configMap map[string]any) error {
 	processors := []func(*Config, map[string]any) error{
 		processClientTypes,
-		processDynamicHostPath,
-		processQueueSync,
-		processHeaders,
+		validateDynamicHostPath,
+		validateQueueSync,
+		validateHeaders,
 		validateCompression,
-		buildRetryConfig,
-		buildTLSConfig,
+		validateRetryConfig,
+		validateTLSConfig,
 	}
 
 	for _, processor := range processors {
@@ -122,57 +121,20 @@ func processClientTypes(config *Config, configMap map[string]any) error {
 	return nil
 }
 
-func processDynamicHostPath(config *Config, configMap map[string]any) error {
-	dynamicHostPath, ok := configMap["dynamic_host_path"].(string)
-	if !ok || dynamicHostPath == "" {
-		return nil
-	}
+func validateDynamicHostPath(config *Config, _ map[string]any) error {
+	_, err := config.ControllerConfig.ParseDynamicHostPath()
 
-	if len(dynamicHostPath) > MaxJSONSize {
-		return fmt.Errorf("DynamicHostPath JSON exceeds maximum size of %d bytes", MaxJSONSize)
-	}
-
-	var parsedMap map[string]any
-	if err := json.Unmarshal([]byte(dynamicHostPath), &parsedMap); err != nil {
-		return fmt.Errorf("failed to parse DynamicHostPath JSON: %w", err)
-	}
-	config.ControllerConfig.DynamicHostPath = parsedMap
-
-	return nil
+	return err
 }
 
-func processQueueSync(config *Config, configMap map[string]any) error {
-	if queueSync, ok := configMap["dque_sync"].(string); ok {
-		switch queueSync {
-		case "normal", "":
-			config.OTLPConfig.DQueConfig.DQueSync = false
-		case "full":
-			config.OTLPConfig.DQueConfig.DQueSync = true
-		default:
-			return fmt.Errorf("invalid string queueSync: %v", queueSync)
-		}
-	}
-
-	return nil
+func validateQueueSync(config *Config, _ map[string]any) error {
+	return config.OTLPConfig.DQueConfig.ValidateDQueSync()
 }
 
-func processHeaders(config *Config, configMap map[string]any) error {
-	headers, ok := configMap["headers"].(string)
-	if !ok || headers == "" {
-		return nil
-	}
+func validateHeaders(config *Config, _ map[string]any) error {
+	_, err := config.OTLPConfig.ParseHeaders()
 
-	if len(headers) > MaxJSONSize {
-		return fmt.Errorf("field Headers JSON exceeds maximum size of %d bytes", MaxJSONSize)
-	}
-
-	var headerMap map[string]string
-	if err := json.Unmarshal([]byte(headers), &headerMap); err != nil {
-		return fmt.Errorf("failed to parse Headers JSON: %w", err)
-	}
-	config.OTLPConfig.Headers = headerMap
-
-	return nil
+	return err
 }
 
 func validateCompression(config *Config, _ map[string]any) error {
@@ -183,120 +145,16 @@ func validateCompression(config *Config, _ map[string]any) error {
 	return nil
 }
 
-func buildRetryConfig(config *Config, _ map[string]any) error {
-	otlp := &config.OTLPConfig
+func validateRetryConfig(config *Config, _ map[string]any) error {
+	_, err := config.OTLPConfig.BuildRetryConfig()
 
-	if !otlp.RetryEnabled {
-		otlp.RetryConfig = nil
-		return nil
-	}
-
-	if otlp.RetryInitialInterval <= 0 {
-		return fmt.Errorf("RetryInitialInterval must be positive, got %v", otlp.RetryInitialInterval)
-	}
-	if otlp.RetryMaxInterval <= 0 {
-		return fmt.Errorf("RetryMaxInterval must be positive, got %v", otlp.RetryMaxInterval)
-	}
-	if otlp.RetryMaxElapsedTime <= 0 {
-		return fmt.Errorf("RetryMaxElapsedTime must be positive, got %v", otlp.RetryMaxElapsedTime)
-	}
-	if otlp.RetryInitialInterval > otlp.RetryMaxInterval {
-		return fmt.Errorf("RetryInitialInterval (%v) cannot be greater than RetryMaxInterval (%v)",
-			otlp.RetryInitialInterval, otlp.RetryMaxInterval)
-	}
-
-	otlp.RetryConfig = &RetryConfig{
-		Enabled:         otlp.RetryEnabled,
-		InitialInterval: otlp.RetryInitialInterval,
-		MaxInterval:     otlp.RetryMaxInterval,
-		MaxElapsedTime:  otlp.RetryMaxElapsedTime,
-	}
-
-	return nil
+	return err
 }
 
-func buildTLSConfig(config *Config, _ map[string]any) error {
-	otlp := &config.OTLPConfig
+func validateTLSConfig(config *Config, _ map[string]any) error {
+	_, err := config.OTLPConfig.BuildTLSConfig()
 
-	if otlp.TLSCertFile == "" && otlp.TLSKeyFile == "" && otlp.TLSCAFile == "" &&
-		otlp.TLSServerName == "" && !otlp.TLSInsecureSkipVerify &&
-		(otlp.TLSMinVersion == "" || otlp.TLSMinVersion == "1.2") && otlp.TLSMaxVersion == "" {
-		return nil
-	}
-
-	tlsConfig := &tls.Config{
-		ServerName:         otlp.TLSServerName,
-		InsecureSkipVerify: otlp.TLSInsecureSkipVerify, // #nosec G402 //nolint:gosec // This is configured by the user
-	}
-
-	if otlp.TLSCertFile != "" && otlp.TLSKeyFile != "" {
-		cert, err := tls.LoadX509KeyPair(otlp.TLSCertFile, otlp.TLSKeyFile)
-		if err != nil {
-			return fmt.Errorf("failed to load client certificate: %w", err)
-		}
-		tlsConfig.Certificates = []tls.Certificate{cert}
-	} else if otlp.TLSCertFile != "" || otlp.TLSKeyFile != "" {
-		return errors.New("both TLSCertFile and TLSKeyFile must be specified together")
-	}
-
-	if otlp.TLSCAFile != "" {
-		caCert, err := os.ReadFile(otlp.TLSCAFile)
-		if err != nil {
-			return fmt.Errorf("failed to read CA certificate file: %w", err)
-		}
-		caCertPool := x509.NewCertPool()
-		if !caCertPool.AppendCertsFromPEM(caCert) {
-			return errors.New("failed to parse CA certificate")
-		}
-		tlsConfig.RootCAs = caCertPool
-	}
-
-	if otlp.TLSMinVersion != "" {
-		minVersion, err := parseTLSVersion(otlp.TLSMinVersion)
-		if err != nil {
-			return fmt.Errorf("invalid TLSMinVersion: %w", err)
-		}
-		tlsConfig.MinVersion = minVersion
-	}
-
-	if otlp.TLSMaxVersion != "" {
-		maxVersion, err := parseTLSVersion(otlp.TLSMaxVersion)
-		if err != nil {
-			return fmt.Errorf("invalid TLSMaxVersion: %w", err)
-		}
-		tlsConfig.MaxVersion = maxVersion
-	}
-
-	if tlsConfig.MinVersion != 0 && tlsConfig.MaxVersion != 0 && tlsConfig.MinVersion > tlsConfig.MaxVersion {
-		return errors.New("TLSMinVersion cannot be greater than TLSMaxVersion")
-	}
-
-	otlp.TLSConfig = tlsConfig
-
-	return nil
-}
-
-func parseTLSVersion(version string) (uint16, error) {
-	switch version {
-	case "1.0":
-		return tls.VersionTLS10, nil
-	case "1.1":
-		return tls.VersionTLS11, nil
-	case "1.2":
-		return tls.VersionTLS12, nil
-	case "1.3":
-		return tls.VersionTLS13, nil
-	default:
-		return 0, fmt.Errorf("unsupported TLS version: %s (supported: 1.0, 1.1, 1.2, 1.3)", version)
-	}
-}
-
-// RetryConfig holds the retry configuration for OTLP exporter
-type RetryConfig struct {
-	Enabled         bool
-	InitialInterval time.Duration
-	MaxInterval     time.Duration
-	MaxElapsedTime  time.Duration
+	return err
 }
 
 func defaultConfig() (*Config, error) {

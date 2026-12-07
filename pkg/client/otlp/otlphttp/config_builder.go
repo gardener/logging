@@ -23,32 +23,54 @@ func NewConfigBuilder(cfg config.Config) *ConfigBuilder {
 }
 
 // Build constructs the exporter options
-func (b *ConfigBuilder) Build() []otlploghttp.Option {
+func (b *ConfigBuilder) Build() ([]otlploghttp.Option, error) {
 	opts := []otlploghttp.Option{}
 
 	b.configureEndpoint(&opts)
-	b.configureTLS(&opts)
-	b.configureHeaders(&opts)
+	if err := b.configureTLS(&opts); err != nil {
+		return nil, err
+	}
+	if err := b.configureHeaders(&opts); err != nil {
+		return nil, err
+	}
 	b.configureTimeout(&opts)
 	b.configureCompression(&opts)
-	b.configureRetry(&opts)
+	if err := b.configureRetry(&opts); err != nil {
+		return nil, err
+	}
 	b.configureProxy(&opts)
 
-	return opts
+	return opts, nil
 }
 
-func (b *ConfigBuilder) configureTLS(opts *[]otlploghttp.Option) {
+func (b *ConfigBuilder) configureTLS(opts *[]otlploghttp.Option) error {
 	if b.cfg.OTLPConfig.Insecure && b.cfg.OTLPConfig.EndpointURL == "" {
 		*opts = append(*opts, otlploghttp.WithInsecure())
-	} else if b.cfg.OTLPConfig.TLSConfig != nil {
-		*opts = append(*opts, otlploghttp.WithTLSClientConfig(b.cfg.OTLPConfig.TLSConfig))
+
+		return nil
 	}
+
+	tlsConfig, err := b.cfg.OTLPConfig.BuildTLSConfig()
+	if err != nil {
+		return err
+	}
+	if tlsConfig != nil {
+		*opts = append(*opts, otlploghttp.WithTLSClientConfig(tlsConfig))
+	}
+
+	return nil
 }
 
-func (b *ConfigBuilder) configureHeaders(opts *[]otlploghttp.Option) {
-	if len(b.cfg.OTLPConfig.Headers) > 0 {
-		*opts = append(*opts, otlploghttp.WithHeaders(b.cfg.OTLPConfig.Headers))
+func (b *ConfigBuilder) configureHeaders(opts *[]otlploghttp.Option) error {
+	headers, err := b.cfg.OTLPConfig.ParseHeaders()
+	if err != nil {
+		return err
 	}
+	if len(headers) > 0 {
+		*opts = append(*opts, otlploghttp.WithHeaders(headers))
+	}
+
+	return nil
 }
 
 func (b *ConfigBuilder) configureTimeout(opts *[]otlploghttp.Option) {
@@ -63,15 +85,21 @@ func (b *ConfigBuilder) configureCompression(opts *[]otlploghttp.Option) {
 	}
 }
 
-func (b *ConfigBuilder) configureRetry(opts *[]otlploghttp.Option) {
-	if b.cfg.OTLPConfig.RetryConfig != nil {
+func (b *ConfigBuilder) configureRetry(opts *[]otlploghttp.Option) error {
+	retryConfig, err := b.cfg.OTLPConfig.BuildRetryConfig()
+	if err != nil {
+		return err
+	}
+	if retryConfig != nil {
 		*opts = append(*opts, otlploghttp.WithRetry(otlploghttp.RetryConfig{
-			Enabled:         b.cfg.OTLPConfig.RetryEnabled,
-			InitialInterval: b.cfg.OTLPConfig.RetryInitialInterval,
-			MaxInterval:     b.cfg.OTLPConfig.RetryMaxInterval,
-			MaxElapsedTime:  b.cfg.OTLPConfig.RetryMaxElapsedTime,
+			Enabled:         retryConfig.Enabled,
+			InitialInterval: retryConfig.InitialInterval,
+			MaxInterval:     retryConfig.MaxInterval,
+			MaxElapsedTime:  retryConfig.MaxElapsedTime,
 		}))
 	}
+
+	return nil
 }
 
 func (b *ConfigBuilder) configureEndpoint(opts *[]otlploghttp.Option) {

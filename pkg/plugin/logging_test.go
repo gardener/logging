@@ -383,7 +383,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DQueConfig: config.DQueConfig{
 						DQueDir:         GinkgoT().TempDir(),
 						DQueSegmentSize: 500,
-						DQueSync:        false,
+						DQueSync:        "normal",
 						DQueName:        fmt.Sprintf("dque-fallback-%d", time.Now().UnixNano()),
 					},
 				},
@@ -397,11 +397,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DynamicHostPrefix:     "http://logging.",
 					DynamicHostSuffix:     ".svc:4318/v1/logs",
 					DynamicHostRegex:      `^shoot--.*`,
-					DynamicHostPath: map[string]any{
-						"kubernetes": map[string]any{
-							"namespace_name": "namespace",
-						},
-					},
+					DynamicHostPath:       `{"kubernetes": {"namespace_name": "namespace"}}`,
 				},
 			}
 
@@ -653,7 +649,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DQueConfig: config.DQueConfig{
 						DQueDir:         GinkgoT().TempDir(),
 						DQueSegmentSize: 500,
-						DQueSync:        false,
+						DQueSync:        "normal",
 						DQueName:        fmt.Sprintf("dque-%d", time.Now().UnixNano()),
 					},
 				},
@@ -667,11 +663,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DynamicHostPrefix:     "http://logging.",
 					DynamicHostSuffix:     ".svc:4318/v1/logs",
 					DynamicHostRegex:      `^shoot--.*`,
-					DynamicHostPath: map[string]any{
-						"kubernetes": map[string]any{
-							"namespace_name": "namespace",
-						},
-					},
+					DynamicHostPath:       `{"kubernetes": {"namespace_name": "namespace"}}`,
 					ShootControllerClientConfig: config.ShootControllerClientConfiguration{
 						SendLogsWhenIsInCreationState:   true,
 						SendLogsWhenIsInReadyState:      true,
@@ -883,7 +875,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DQueConfig: config.DQueConfig{
 						DQueDir:         GinkgoT().TempDir(),
 						DQueSegmentSize: 500,
-						DQueSync:        false,
+						DQueSync:        "normal",
 						DQueName:        fmt.Sprintf("dque-%d", time.Now().UnixNano()),
 					},
 				},
@@ -898,11 +890,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 					DynamicHostSuffix:           ".svc:4318/v1/logs",
 					DynamicHostRegex:            `^shoot--.*`,
 					WatchOpenTelemetryCollector: true,
-					DynamicHostPath: map[string]any{
-						"kubernetes": map[string]any{
-							"namespace_name": "namespace",
-						},
-					},
+					DynamicHostPath:             `{"kubernetes": {"namespace_name": "namespace"}}`,
 				},
 			}
 

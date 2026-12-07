@@ -4,14 +4,18 @@
 package config
 
 import (
+	"encoding/json"
+	"fmt"
 	"time"
 )
 
 // ControllerConfig hold the configuration fot the Vali client controller
 type ControllerConfig struct {
-	ControllerSyncTimeout time.Duration  `mapstructure:"controller_sync_timeout"`
-	DynamicHostPath       map[string]any `mapstructure:"-"`
-	DynamicHostRegex      string         `mapstructure:"dynamic_host_regex"`
+	ControllerSyncTimeout time.Duration `mapstructure:"controller_sync_timeout"`
+	// DynamicHostPath is the raw JSON object string describing where to extract the
+	// dynamic host from a record. Use ParseDynamicHostPath to get the parsed map.
+	DynamicHostPath  string `mapstructure:"dynamic_host_path"`
+	DynamicHostRegex string `mapstructure:"dynamic_host_regex"`
 	// DynamicHostPrefix is the prefix of the dynamic host endpoint
 	DynamicHostPrefix string `mapstructure:"dynamic_host_prefix"`
 	// DynamicHostSuffix is the suffix of the dynamic host endpoint
@@ -35,6 +39,25 @@ type ControllerConfig struct {
 	// Additionally, the namespace name must match DynamicHostRegex.
 	// When empty, all namespaces are considered (no filtering).
 	OpenTelemetryCollectorNamespaceLabelSelector string `mapstructure:"open_telemetry_collector_namespace_label_selector"`
+}
+
+// ParseDynamicHostPath parses the raw DynamicHostPath JSON object string into a map.
+// It returns (nil, nil) when DynamicHostPath is empty.
+func (c ControllerConfig) ParseDynamicHostPath() (map[string]any, error) {
+	if c.DynamicHostPath == "" {
+		return nil, nil
+	}
+
+	if len(c.DynamicHostPath) > MaxJSONSize {
+		return nil, fmt.Errorf("DynamicHostPath JSON exceeds maximum size of %d bytes", MaxJSONSize)
+	}
+
+	var parsedMap map[string]any
+	if err := json.Unmarshal([]byte(c.DynamicHostPath), &parsedMap); err != nil {
+		return nil, fmt.Errorf("failed to parse DynamicHostPath JSON: %w", err)
+	}
+
+	return parsedMap, nil
 }
 
 // ShootControllerClientConfiguration contains flags which

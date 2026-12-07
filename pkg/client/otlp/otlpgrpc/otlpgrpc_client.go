@@ -50,7 +50,12 @@ func New(ctx context.Context, cfg config.Config, logger logr.Logger, m *metrics.
 	configBuilder := NewConfigBuilder(cfg, logger)
 
 	// Applies TLS, headers, timeout, compression, and retry configurations
-	exporterOpts := configBuilder.Build()
+	exporterOpts, err := configBuilder.Build()
+	if err != nil {
+		cancel()
+
+		return nil, fmt.Errorf("failed to build OTLP gRPC exporter options: %w", err)
+	}
 
 	// Add metrics instrumentation to gRPC dial options
 	if metricsSetup != nil {

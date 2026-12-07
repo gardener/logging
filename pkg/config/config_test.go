@@ -34,7 +34,7 @@ var _ = Describe("Config", func() {
 			// Dque config defaults
 			Expect(cfg.OTLPConfig.DQueConfig.DQueDir).To(Equal("/tmp/flb-storage"))
 			Expect(cfg.OTLPConfig.DQueConfig.DQueSegmentSize).To(Equal(500))
-			Expect(cfg.OTLPConfig.DQueConfig.DQueSync).To(BeFalse())
+			Expect(cfg.OTLPConfig.DQueConfig.IsSync()).To(BeFalse())
 			Expect(cfg.OTLPConfig.DQueConfig.DQueName).To(Equal("dque"))
 
 			// Controller config defaults
@@ -80,19 +80,23 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.Insecure).To(BeFalse())
 			Expect(cfg.OTLPConfig.Compression).To(Equal(0))
 			Expect(cfg.OTLPConfig.Timeout).To(Equal(30 * time.Second))
-			Expect(cfg.OTLPConfig.Headers).ToNot(BeNil())
-			Expect(cfg.OTLPConfig.Headers).To(BeEmpty())
+			headers, err := cfg.OTLPConfig.ParseHeaders()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(headers).ToNot(BeNil())
+			Expect(headers).To(BeEmpty())
 			Expect(cfg.OTLPConfig.RetryEnabled).To(BeTrue())
 			Expect(cfg.OTLPConfig.RetryInitialInterval).To(Equal(5 * time.Second))
 			Expect(cfg.OTLPConfig.RetryMaxInterval).To(Equal(30 * time.Second))
 			Expect(cfg.OTLPConfig.RetryMaxElapsedTime).To(Equal(time.Minute))
 
 			// OTLP retry config defaults - should be built since retry is enabled
-			Expect(cfg.OTLPConfig.RetryConfig).ToNot(BeNil())
-			Expect(cfg.OTLPConfig.RetryConfig.Enabled).To(BeTrue())
-			Expect(cfg.OTLPConfig.RetryConfig.InitialInterval).To(Equal(5 * time.Second))
-			Expect(cfg.OTLPConfig.RetryConfig.MaxInterval).To(Equal(30 * time.Second))
-			Expect(cfg.OTLPConfig.RetryConfig.MaxElapsedTime).To(Equal(time.Minute))
+			retryConfig, err := cfg.OTLPConfig.BuildRetryConfig()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(retryConfig).ToNot(BeNil())
+			Expect(retryConfig.Enabled).To(BeTrue())
+			Expect(retryConfig.InitialInterval).To(Equal(5 * time.Second))
+			Expect(retryConfig.MaxInterval).To(Equal(30 * time.Second))
+			Expect(retryConfig.MaxElapsedTime).To(Equal(time.Minute))
 
 			// OTLP TLS config defaults
 			Expect(cfg.OTLPConfig.TLSCertFile).To(BeEmpty())
@@ -102,7 +106,9 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.TLSInsecureSkipVerify).To(BeFalse())
 			Expect(cfg.OTLPConfig.TLSMinVersion).To(Equal("1.2"))
 			Expect(cfg.OTLPConfig.TLSMaxVersion).To(BeEmpty())
-			Expect(cfg.OTLPConfig.TLSConfig).To(BeNil())
+			tlsConfig, err := cfg.OTLPConfig.BuildTLSConfig()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(tlsConfig).To(BeNil())
 		})
 
 		It("should parse config with buffer configuration", func() {
@@ -119,7 +125,7 @@ var _ = Describe("Config", func() {
 
 			Expect(cfg.OTLPConfig.DQueConfig.DQueDir).To(Equal("/foo/bar"))
 			Expect(cfg.OTLPConfig.DQueConfig.DQueSegmentSize).To(Equal(600))
-			Expect(cfg.OTLPConfig.DQueConfig.DQueSync).To(BeTrue())
+			Expect(cfg.OTLPConfig.DQueConfig.IsSync()).To(BeTrue())
 			Expect(cfg.OTLPConfig.DQueConfig.DQueName).To(Equal("buzz"))
 		})
 
@@ -144,9 +150,11 @@ var _ = Describe("Config", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(cfg).ToNot(BeNil())
 
-			Expect(cfg.ControllerConfig.DynamicHostPath).ToNot(BeNil())
-			Expect(cfg.ControllerConfig.DynamicHostPath).To(HaveKey("kubernetes"))
-			kubernetesMap, ok := cfg.ControllerConfig.DynamicHostPath["kubernetes"].(map[string]any)
+			dynamicHostPath, err := cfg.ControllerConfig.ParseDynamicHostPath()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(dynamicHostPath).ToNot(BeNil())
+			Expect(dynamicHostPath).To(HaveKey("kubernetes"))
+			kubernetesMap, ok := dynamicHostPath["kubernetes"].(map[string]any)
 			Expect(ok).To(BeTrue())
 			Expect(kubernetesMap).To(HaveKeyWithValue("namespace_name", "namespace"))
 		})
@@ -169,11 +177,13 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.RetryMaxInterval).To(Equal(10 * time.Second))
 			Expect(cfg.OTLPConfig.RetryMaxElapsedTime).To(Equal(2 * time.Minute))
 
-			Expect(cfg.OTLPConfig.RetryConfig).ToNot(BeNil())
-			Expect(cfg.OTLPConfig.RetryConfig.Enabled).To(BeTrue())
-			Expect(cfg.OTLPConfig.RetryConfig.InitialInterval).To(Equal(time.Second))
-			Expect(cfg.OTLPConfig.RetryConfig.MaxInterval).To(Equal(10 * time.Second))
-			Expect(cfg.OTLPConfig.RetryConfig.MaxElapsedTime).To(Equal(2 * time.Minute))
+			retryConfig, err := cfg.OTLPConfig.BuildRetryConfig()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(retryConfig).ToNot(BeNil())
+			Expect(retryConfig.Enabled).To(BeTrue())
+			Expect(retryConfig.InitialInterval).To(Equal(time.Second))
+			Expect(retryConfig.MaxInterval).To(Equal(10 * time.Second))
+			Expect(retryConfig.MaxElapsedTime).To(Equal(2 * time.Minute))
 		})
 
 		It("should disable retry configuration when retry_enabled is false", func() {
@@ -187,7 +197,9 @@ var _ = Describe("Config", func() {
 			Expect(cfg).ToNot(BeNil())
 
 			Expect(cfg.OTLPConfig.RetryEnabled).To(BeFalse())
-			Expect(cfg.OTLPConfig.RetryConfig).To(BeNil())
+			retryConfig, err := cfg.OTLPConfig.BuildRetryConfig()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(retryConfig).To(BeNil())
 		})
 
 		It("should parse config with OTLP TLS configuration", func() {
@@ -208,9 +220,11 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.TLSMinVersion).To(Equal("1.2"))
 			Expect(cfg.OTLPConfig.TLSMaxVersion).To(Equal("1.3"))
 
-			Expect(cfg.OTLPConfig.TLSConfig).ToNot(BeNil())
-			Expect(cfg.OTLPConfig.TLSConfig.ServerName).To(Equal("otel.example.com"))
-			Expect(cfg.OTLPConfig.TLSConfig.InsecureSkipVerify).To(BeFalse())
+			tlsConfig, err := cfg.OTLPConfig.BuildTLSConfig()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(tlsConfig).ToNot(BeNil())
+			Expect(tlsConfig.ServerName).To(Equal("otel.example.com"))
+			Expect(tlsConfig.InsecureSkipVerify).To(BeFalse())
 		})
 
 		It("should parse config with OTLP configuration", func() {
@@ -235,9 +249,11 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.Compression).To(Equal(1))
 			Expect(cfg.OTLPConfig.Timeout).To(Equal(45 * time.Second))
 
-			Expect(cfg.OTLPConfig.Headers).ToNot(BeNil())
-			Expect(cfg.OTLPConfig.Headers).To(HaveKeyWithValue("authorization", "Bearer token123"))
-			Expect(cfg.OTLPConfig.Headers).To(HaveKeyWithValue("x-custom-header", "value"))
+			headers, err := cfg.OTLPConfig.ParseHeaders()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(headers).ToNot(BeNil())
+			Expect(headers).To(HaveKeyWithValue("authorization", "Bearer token123"))
+			Expect(headers).To(HaveKeyWithValue("x-custom-header", "value"))
 
 			Expect(cfg.OTLPConfig.RetryEnabled).To(BeTrue())
 			Expect(cfg.OTLPConfig.RetryInitialInterval).To(Equal(2 * time.Second))
@@ -333,9 +349,11 @@ var _ = Describe("Config", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(cfg).ToNot(BeNil())
 
-			Expect(cfg.ControllerConfig.DynamicHostPath).ToNot(BeNil())
-			Expect(cfg.ControllerConfig.DynamicHostPath).To(HaveKey("kubernetes"))
-			kubernetesMap, ok := cfg.ControllerConfig.DynamicHostPath["kubernetes"].(map[string]any)
+			dynamicHostPath, err := cfg.ControllerConfig.ParseDynamicHostPath()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(dynamicHostPath).ToNot(BeNil())
+			Expect(dynamicHostPath).To(HaveKey("kubernetes"))
+			kubernetesMap, ok := dynamicHostPath["kubernetes"].(map[string]any)
 			Expect(ok).To(BeTrue())
 			Expect(kubernetesMap).To(HaveKeyWithValue("namespace_name", "namespace"))
 		})
@@ -366,9 +384,11 @@ var _ = Describe("Config", func() {
 			Expect(err).ToNot(HaveOccurred())
 			Expect(cfg).ToNot(BeNil())
 
-			Expect(cfg.ControllerConfig.DynamicHostPath).ToNot(BeNil())
-			Expect(cfg.ControllerConfig.DynamicHostPath).To(HaveKey("kubernetes"))
-			kubernetesMap, ok := cfg.ControllerConfig.DynamicHostPath["kubernetes"].(map[string]any)
+			dynamicHostPath, err := cfg.ControllerConfig.ParseDynamicHostPath()
+			Expect(err).ToNot(HaveOccurred())
+			Expect(dynamicHostPath).ToNot(BeNil())
+			Expect(dynamicHostPath).To(HaveKey("kubernetes"))
+			kubernetesMap, ok := dynamicHostPath["kubernetes"].(map[string]any)
 			Expect(ok).To(BeTrue())
 			Expect(kubernetesMap).To(HaveKeyWithValue("namespace_name", "namespace"))
 			Expect(cfg.ControllerConfig.DynamicHostPrefix).To(Equal("http://logging."))
@@ -378,7 +398,7 @@ var _ = Describe("Config", func() {
 			Expect(cfg.OTLPConfig.DQueConfig.DQueDir).To(Equal("/fluent-bit/buffers/seed"))
 			Expect(cfg.OTLPConfig.DQueConfig.DQueName).To(Equal("seed-dynamic"))
 			Expect(cfg.OTLPConfig.DQueConfig.DQueSegmentSize).To(Equal(300))
-			Expect(cfg.OTLPConfig.DQueConfig.DQueSync).To(BeFalse())
+			Expect(cfg.OTLPConfig.DQueConfig.IsSync()).To(BeFalse())
 
 			Expect(cfg.ControllerConfig.ControllerSyncTimeout).To(Equal(120 * time.Second))
 

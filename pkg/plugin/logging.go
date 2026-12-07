@@ -30,6 +30,7 @@ type OutputPlugin interface {
 type logging struct {
 	seedClient                      api.Output
 	cfg                             *config.Config
+	dynamicHostPath                 map[string]any
 	dynamicHostRegexp               *regexp.Regexp
 	extractKubernetesMetadataRegexp *regexp.Regexp
 	ctrlMu                          sync.RWMutex
@@ -55,9 +56,17 @@ func NewPlugin(cfg *config.Config, logger logr.Logger, m *metrics.FluentBitGarde
 		metrics: m,
 	}
 
+	// DynamicHostPath is derived from the raw config once here and reused per record
+	// (SendRecord is on the hot path, so we avoid re-parsing the JSON each call).
+	if l.dynamicHostPath, err = cfg.ControllerConfig.ParseDynamicHostPath(); err != nil {
+		cancel()
+
+		return nil, err
+	}
+
 	// TODO(nickytd): Revisit the decision the dynamic host configuration is required to create the controller.
 	// Consider use of configuration to enable/disable the controller and dynamic host feature independently.
-	if len(cfg.ControllerConfig.DynamicHostPath) > 0 {
+	if len(l.dynamicHostPath) > 0 {
 		l.dynamicHostRegexp = regexp.MustCompile(cfg.ControllerConfig.DynamicHostRegex)
 
 		// Pass the plugin's context to the controller
@@ -126,7 +135,13 @@ func NewPluginWithController(cfg *config.Config, logger logr.Logger, m *metrics.
 		metrics:    m,
 	}
 
-	if len(cfg.ControllerConfig.DynamicHostPath) > 0 {
+	if l.dynamicHostPath, err = cfg.ControllerConfig.ParseDynamicHostPath(); err != nil {
+		cancel()
+
+		return nil, err
+	}
+
+	if len(l.dynamicHostPath) > 0 {
 		l.dynamicHostRegexp = regexp.MustCompile(cfg.ControllerConfig.DynamicHostRegex)
 	}
 
@@ -180,7 +195,7 @@ func (l *logging) SendRecord(log types.OutputEntry) error {
 		}
 	}
 
-	dynamicHostName := getDynamicHostName(record, l.cfg.ControllerConfig.DynamicHostPath)
+	dynamicHostName := getDynamicHostName(record, l.dynamicHostPath)
 	host := dynamicHostName
 	if !l.isDynamicHost(host) {
 		host = "garden" // the record needs to go to the seed client (in garden namespace)

@@ -122,7 +122,7 @@ var _ = Describe("BatchProcessorFactory", func() {
 							DQueDir:         GinkgoT().TempDir(),
 							DQueName:        "test-dque",
 							DQueSegmentSize: 100,
-							DQueSync:        false,
+							DQueSync:        "normal",
 						},
 					},
 				}
