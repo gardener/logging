@@ -163,12 +163,10 @@ func createFluentBitDaemonSet(logger logr.Logger, namespace, fluentBitPluginImag
 		}
 
 		daemonSet := &appsv1.DaemonSet{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "fluent-bit",
-				Namespace: namespace,
-				Labels: map[string]string{
-					"app": "fluent-bit",
-				},
+			Name:      "fluent-bit",
+			Namespace: namespace,
+			Labels: map[string]string{
+				"app": "fluent-bit",
 			},
 			Spec: appsv1.DaemonSetSpec{
 				Selector: &metav1.LabelSelector{
@@ -264,42 +262,30 @@ func createFluentBitDaemonSet(logger logr.Logger, namespace, fluentBitPluginImag
 						Volumes: []corev1.Volume{
 							{
 								Name: "config",
-								VolumeSource: corev1.VolumeSource{
-									ConfigMap: &corev1.ConfigMapVolumeSource{
-										LocalObjectReference: corev1.LocalObjectReference{
-											Name: "fluent-bit-config",
-										},
-									},
+								ConfigMap: &corev1.ConfigMapVolumeSource{
+									Name: "fluent-bit-config",
 								},
 							},
 							{
-								Name: "plugins",
-								VolumeSource: corev1.VolumeSource{
-									EmptyDir: &corev1.EmptyDirVolumeSource{},
-								},
+								Name:     "plugins",
+								EmptyDir: &corev1.EmptyDirVolumeSource{},
 							},
 							{
 								Name: "varlog",
-								VolumeSource: corev1.VolumeSource{
-									HostPath: &corev1.HostPathVolumeSource{
-										Path: "/var/log",
-									},
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: "/var/log",
 								},
 							},
 							{
 								Name: "runlogjournal",
-								VolumeSource: corev1.VolumeSource{
-									HostPath: &corev1.HostPathVolumeSource{
-										Path: "/run/log/journal",
-									},
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: "/run/log/journal",
 								},
 							},
 							{
 								Name: "varrunfluentbit",
-								VolumeSource: corev1.VolumeSource{
-									HostPath: &corev1.HostPathVolumeSource{
-										Path: "/var/run/fluentbit",
-									},
+								HostPath: &corev1.HostPathVolumeSource{
+									Path: "/var/run/fluentbit",
 								},
 							},
 						},
@@ -322,10 +308,8 @@ func createFluentBitDaemonSet(logger logr.Logger, namespace, fluentBitPluginImag
 // createFluentBitConfigMap creates a ConfigMap with fluent-bit configuration
 func createFluentBitConfigMap(ctx context.Context, logger logr.Logger, cfg *envconf.Config, namespace string) error {
 	configMap := &corev1.ConfigMap{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "fluent-bit-config",
-			Namespace: namespace,
-		},
+		Name:      "fluent-bit-config",
+		Namespace: namespace,
 		Data: map[string]string{
 			"fluent-bit.yaml": fluentBitConfig,
 			"parsers.yaml":    fluentBitParsers,
@@ -347,10 +331,8 @@ func createFluentBitServiceAccount(ctx context.Context, logger logr.Logger, cfg 
 	r := cfg.Client().Resources(namespace)
 
 	serviceAccount := &corev1.ServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "fluent-bit",
-			Namespace: namespace,
-		},
+		Name:      "fluent-bit",
+		Namespace: namespace,
 	}
 
 	if err := r.Create(ctx, serviceAccount); err != nil {
@@ -358,9 +340,7 @@ func createFluentBitServiceAccount(ctx context.Context, logger logr.Logger, cfg 
 	}
 
 	clusterRole := &rbacv1.ClusterRole{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "fluent-bit-read",
-		},
+		Name: "fluent-bit-read",
 		Rules: []rbacv1.PolicyRule{
 			{
 				APIGroups: []string{""},
@@ -380,9 +360,7 @@ func createFluentBitServiceAccount(ctx context.Context, logger logr.Logger, cfg 
 	}
 
 	clusterRoleBinding := &rbacv1.ClusterRoleBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "fluent-bit-read",
-		},
+		Name: "fluent-bit-read",
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: "rbac.authorization.k8s.io",
 			Kind:     "ClusterRole",
@@ -411,10 +389,8 @@ func createVictoriaLogsStatefulSet(logger logr.Logger, namespace, victoriaLogsIm
 	return func(ctx context.Context, cfg *envconf.Config) (context.Context, error) {
 		// Create Service first
 		service := &corev1.Service{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "victoria-logs",
-				Namespace: namespace,
-			},
+			Name:      "victoria-logs",
+			Namespace: namespace,
 			Spec: corev1.ServiceSpec{
 				Selector: map[string]string{
 					"app": "victoria-logs",
@@ -439,12 +415,10 @@ func createVictoriaLogsStatefulSet(logger logr.Logger, namespace, victoriaLogsIm
 		// Create StatefulSet
 		replicas := int32(1)
 		statefulSet := &appsv1.StatefulSet{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "victoria-logs",
-				Namespace: namespace,
-				Labels: map[string]string{
-					"app": "victoria-logs",
-				},
+			Name:      "victoria-logs",
+			Namespace: namespace,
+			Labels: map[string]string{
+				"app": "victoria-logs",
 			},
 			Spec: appsv1.StatefulSetSpec{
 				ServiceName: "victoria-logs",
@@ -507,12 +481,10 @@ func createFetcherDeployment(logger logr.Logger, namespace string) env.Func {
 	return func(ctx context.Context, cfg *envconf.Config) (context.Context, error) {
 		replicas := int32(1)
 		deployment := &appsv1.Deployment{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "log-fetcher",
-				Namespace: namespace,
-				Labels: map[string]string{
-					"app": "log-fetcher",
-				},
+			Name:      "log-fetcher",
+			Namespace: namespace,
+			Labels: map[string]string{
+				"app": "log-fetcher",
 			},
 			Spec: appsv1.DeploymentSpec{
 				Replicas: &replicas,
@@ -575,9 +547,7 @@ func createShootEnvironments(logger logr.Logger, fluentBitNamespace string) env.
 
 			// Create namespace
 			ns := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: namespaceName,
-				},
+				Name: namespaceName,
 			}
 
 			if err := cfg.Client().Resources().Create(ctx, ns); err != nil {
@@ -586,10 +556,8 @@ func createShootEnvironments(logger logr.Logger, fluentBitNamespace string) env.
 
 			// Create ExternalName service pointing to victoria-logs
 			service := &corev1.Service{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "logging",
-					Namespace: namespaceName,
-				},
+				Name:      "logging",
+				Namespace: namespaceName,
 				Spec: corev1.ServiceSpec{
 					Type:         corev1.ServiceTypeExternalName,
 					ExternalName: fmt.Sprintf("victoria-logs-0.victoria-logs.%s.svc.cluster.local", fluentBitNamespace),
@@ -670,10 +638,8 @@ func waitForDaemonSetReady(_ context.Context, cfg *envconf.Config, namespace, na
 	client := cfg.Client().Resources()
 
 	daemonSet := &appsv1.DaemonSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	// Wait for DaemonSet to be ready with timeout
@@ -698,10 +664,8 @@ func waitForStatefulSetReady(_ context.Context, cfg *envconf.Config, namespace, 
 	client := cfg.Client().Resources()
 
 	statefulSet := &appsv1.StatefulSet{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	// Wait for StatefulSet to be ready with timeout
@@ -730,10 +694,8 @@ func waitForDeploymentReady(_ context.Context, cfg *envconf.Config, namespace st
 	client := cfg.Client().Resources()
 
 	deployment := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      name,
-			Namespace: namespace,
-		},
+		Name:      name,
+		Namespace: namespace,
 	}
 
 	// Wait for Deployment to be ready with timeout

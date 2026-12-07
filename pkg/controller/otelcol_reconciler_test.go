@@ -15,7 +15,6 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
-	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -123,21 +122,17 @@ var _ = Describe("otelCollectorReconciler", func() {
 
 		BeforeEach(func() {
 			otelcol = &otelcolv1beta1.OpenTelemetryCollector{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      otelcolName,
-					Namespace: namespace,
-					Labels: map[string]string{
-						labelKey: labelValue,
-					},
+				Name:      otelcolName,
+				Namespace: namespace,
+				Labels: map[string]string{
+					labelKey: labelValue,
 				},
 			}
 
 			ns = &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: namespace,
-					Labels: map[string]string{
-						nsLabelKey: nsLabelValue,
-					},
+				Name: namespace,
+				Labels: map[string]string{
+					nsLabelKey: nsLabelValue,
 				},
 			}
 		})
@@ -149,10 +144,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -167,10 +160,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -190,10 +181,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -211,10 +200,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -232,10 +219,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -255,10 +240,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: nonMatchingNS,
-				},
+				Name:      otelcolName,
+				Namespace: nonMatchingNS,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -275,10 +258,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 				Build()
 
 			result, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{
-					Name:      otelcolName,
-					Namespace: namespace,
-				},
+				Name:      otelcolName,
+				Namespace: namespace,
 			})
 
 			Expect(err).ToNot(HaveOccurred())
@@ -318,11 +299,9 @@ var _ = Describe("otelCollectorReconciler", func() {
 	Describe("#isNamespaceAllowed", func() {
 		It("should allow namespace matching regex and label selector", func() {
 			ns := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: namespace,
-					Labels: map[string]string{
-						nsLabelKey: nsLabelValue,
-					},
+				Name: namespace,
+				Labels: map[string]string{
+					nsLabelKey: nsLabelValue,
 				},
 			}
 			reconciler.Client = fake.NewClientBuilder().
@@ -347,10 +326,8 @@ var _ = Describe("otelCollectorReconciler", func() {
 
 		It("should reject namespace not matching label selector", func() {
 			ns := &corev1.Namespace{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:   namespace,
-					Labels: map[string]string{"other": "label"},
-				},
+				Name:   namespace,
+				Labels: map[string]string{"other": "label"},
 			}
 			reconciler.Client = fake.NewClientBuilder().
 				WithScheme(otelcolScheme).

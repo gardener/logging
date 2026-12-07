@@ -165,13 +165,23 @@ govulncheck:
 		exit 1; \
 	fi
 
-.PHONY: govulncheck-fix
-govulncheck-fix:
-	@$(GO_TOOL) govulncheck -json ./... | \
-		jq -r '.finding | select(.trace[0].module and .fixed_version) | "\(.trace[0].module)@\(.fixed_version)"' | \
-		sort -u | \
-		xargs -I{} sh -c '$(GOCMD) get {} || true'
+.PHONY: update-dependencies
+update-dependencies:
+	@$(GOCMD) get go@latest toolchain@latest
+	@$(GOCMD) get -u ./...
 	@$(GOCMD) mod tidy
+	@cd $(TOOLS_DIR) && $(GOCMD) get go@latest toolchain@latest
+	@cd $(TOOLS_DIR) && $(GOCMD) get -u ./...
+	@cd $(TOOLS_DIR) && $(GOCMD) mod tidy
+	@GO_VERSION=$$(awk '/^go /{print $$2}' go.mod) && sed -i -E "s|^(FROM golang:)[0-9.]+|\1$$GO_VERSION|" Dockerfile
+	@FLB_VERSION=$$(curl -sfL "https://hub.docker.com/v2/repositories/fluent/fluent-bit/tags?page_size=100" | \
+		jq -r '.results[].name' | \
+		grep -E '^[0-9]+\.[0-9]+\.[0-9]+$$' | \
+		sort -V | \
+		tail -n 1) && \
+		echo "Pinning fluent-bit to $$FLB_VERSION" && \
+		sed -i -E "s|(fluent-operator/fluent-bit:)v?[0-9]+\.[0-9]+\.[0-9]+|\1$$FLB_VERSION|" Dockerfile && \
+		sed -i -E "s|(fluent-operator/fluent-bit:)v?[0-9]+\.[0-9]+\.[0-9]+|\1v$$FLB_VERSION|" tests/config/testdata/Dockerfile tests/e2e/main_test.go
 
 .PHONY: verify
 verify: check check-go-fix test

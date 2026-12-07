@@ -13,7 +13,6 @@ import (
 	. "github.com/onsi/gomega"
 	otelcolv1beta1 "github.com/open-telemetry/opentelemetry-operator/apis/v1beta1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
@@ -64,11 +63,9 @@ func crdUnstructuredWithStatus(name, group string, status apiextensionsv1.Condit
 	}
 
 	crd := &apiextensionsv1.CustomResourceDefinition{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: "apiextensions.k8s.io/v1",
-			Kind:       "CustomResourceDefinition",
-		},
-		ObjectMeta: metav1.ObjectMeta{Name: name},
+		APIVersion: "apiextensions.k8s.io/v1",
+		Kind:       "CustomResourceDefinition",
+		Name:       name,
 		Spec:       apiextensionsv1.CustomResourceDefinitionSpec{Group: group},
 		Status:     apiextensionsv1.CustomResourceDefinitionStatus{Conditions: conds},
 	}
