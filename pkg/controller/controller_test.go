@@ -15,7 +15,6 @@ import (
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -172,7 +171,7 @@ var _ = Describe("Controller", func() {
 
 		reconcileCluster := func(cluster *extensionsv1alpha1.Cluster) {
 			_, err := reconciler.Reconcile(ctx, ctrl.Request{
-				NamespacedName: types.NamespacedName{Name: cluster.Name},
+				Name: cluster.Name,
 			})
 			Expect(err).NotTo(HaveOccurred())
 		}

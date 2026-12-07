@@ -39,10 +39,8 @@ func TestEventLogger(t *testing.T) {
 
 			// Create a test event in the fluent-bit namespace
 			event := &corev1.Event{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      eventName,
-					Namespace: namespace,
-				},
+				Name:      eventName,
+				Namespace: namespace,
 				InvolvedObject: corev1.ObjectReference{
 					Kind:      "Namespace",
 					Name:      namespace,
@@ -113,10 +111,8 @@ func TestEventLogger(t *testing.T) {
 // createEventLoggerServiceAccount creates a ServiceAccount and RBAC for event-logger
 func createEventLoggerServiceAccount(ctx context.Context, cfg *envconf.Config, namespace string) error {
 	serviceAccount := &corev1.ServiceAccount{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "event-logger",
-			Namespace: namespace,
-		},
+		Name:      "event-logger",
+		Namespace: namespace,
 	}
 
 	if err := cfg.Client().Resources(namespace).Create(ctx, serviceAccount); err != nil {
@@ -124,9 +120,7 @@ func createEventLoggerServiceAccount(ctx context.Context, cfg *envconf.Config, n
 	}
 
 	clusterRole := &rbacv1.ClusterRole{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "event-logger-read",
-		},
+		Name: "event-logger-read",
 		Rules: []rbacv1.PolicyRule{
 			{
 				APIGroups: []string{""},
@@ -141,9 +135,7 @@ func createEventLoggerServiceAccount(ctx context.Context, cfg *envconf.Config, n
 	}
 
 	clusterRoleBinding := &rbacv1.ClusterRoleBinding{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "event-logger-read",
-		},
+		Name: "event-logger-read",
 		RoleRef: rbacv1.RoleRef{
 			APIGroup: "rbac.authorization.k8s.io",
 			Kind:     "ClusterRole",
@@ -169,12 +161,10 @@ func createEventLoggerServiceAccount(ctx context.Context, cfg *envconf.Config, n
 func createEventLoggerDeployment(ctx context.Context, cfg *envconf.Config, namespace string) error {
 	replicas := int32(1)
 	deployment := &appsv1.Deployment{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "event-logger",
-			Namespace: namespace,
-			Labels: map[string]string{
-				"app": "event-logger",
-			},
+		Name:      "event-logger",
+		Namespace: namespace,
+		Labels: map[string]string{
+			"app": "event-logger",
 		},
 		Spec: appsv1.DeploymentSpec{
 			Replicas: &replicas,

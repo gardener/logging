@@ -20,14 +20,14 @@ var _ = Describe("Utils", func() {
 		It("should unmarshal a shoot from a cluster", func() {
 			purpose := gardencorev1beta1.ShootPurpose("development")
 			shoot := &gardencorev1beta1.Shoot{
-				ObjectMeta: metav1.ObjectMeta{Name: "my-shoot"},
-				Spec:       gardencorev1beta1.ShootSpec{Purpose: &purpose},
+				Name: "my-shoot",
+				Spec: gardencorev1beta1.ShootSpec{Purpose: &purpose},
 			}
 			shootRaw, err := json.Marshal(shoot)
 			Expect(err).NotTo(HaveOccurred())
 
 			cluster := &extensionsv1alpha1.Cluster{
-				ObjectMeta: metav1.ObjectMeta{Name: "my-cluster"},
+				Name: "my-cluster",
 				Spec: extensionsv1alpha1.ClusterSpec{
 					Shoot: runtime.RawExtension{Raw: shootRaw},
 				},
@@ -43,7 +43,7 @@ var _ = Describe("Utils", func() {
 
 		It("should return nil when shoot raw is nil", func() {
 			cluster := &extensionsv1alpha1.Cluster{
-				ObjectMeta: metav1.ObjectMeta{Name: "empty-cluster"},
+				Name: "empty-cluster",
 			}
 
 			result, err := shootFromCluster(cluster)
@@ -53,7 +53,7 @@ var _ = Describe("Utils", func() {
 
 		It("should return an error for invalid JSON", func() {
 			cluster := &extensionsv1alpha1.Cluster{
-				ObjectMeta: metav1.ObjectMeta{Name: "bad-cluster"},
+				Name: "bad-cluster",
 				Spec: extensionsv1alpha1.ClusterSpec{
 					Shoot: runtime.RawExtension{Raw: []byte(`{invalid}`)},
 				},
@@ -124,11 +124,9 @@ var _ = Describe("Utils", func() {
 			},
 		}
 		migratingShoot = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "migrate",
-				},
+			Name: shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "migrate",
 			},
 		}
 		migratingShootWithoutAnnotation = &gardencorev1beta1.Shoot{
@@ -150,11 +148,9 @@ var _ = Describe("Utils", func() {
 			},
 		}
 		readyShoot = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "reconcile",
-				},
+			Name: shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "reconcile",
 			},
 			Status: gardencorev1beta1.ShootStatus{
 				LastOperation: &gardencorev1beta1.LastOperation{
@@ -164,11 +160,9 @@ var _ = Describe("Utils", func() {
 			},
 		}
 		restoringShoot = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "restore",
-				},
+			Name: shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "restore",
 			},
 			Status: gardencorev1beta1.ShootStatus{
 				LastOperation: &gardencorev1beta1.LastOperation{
@@ -187,21 +181,17 @@ var _ = Describe("Utils", func() {
 			},
 		}
 		clusterInDeletion = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				DeletionTimestamp: &metav1.Time{Time: time.Now()},
-				Name:              shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "restore",
-				},
+			DeletionTimestamp: &metav1.Time{Time: time.Now()},
+			Name:              shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "restore",
 			},
 		}
 		hibernatedShootMarkedForDeletion = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				DeletionTimestamp: &metav1.Time{Time: time.Now()},
-				Name:              shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "restore",
-				},
+			DeletionTimestamp: &metav1.Time{Time: time.Now()},
+			Name:              shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "restore",
 			},
 			Spec: gardencorev1beta1.ShootSpec{
 				Purpose:     &developmentPurpuse,
@@ -217,12 +207,10 @@ var _ = Describe("Utils", func() {
 		}
 
 		shootInHibernationMarkedForDeletion = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				DeletionTimestamp: &metav1.Time{Time: time.Now()},
-				Name:              shootName,
-				Annotations: map[string]string{
-					"gardener.cloud/operation": "migrate",
-				},
+			DeletionTimestamp: &metav1.Time{Time: time.Now()},
+			Name:              shootName,
+			Annotations: map[string]string{
+				"gardener.cloud/operation": "migrate",
 			},
 			Spec: gardencorev1beta1.ShootSpec{
 				Purpose:     &developmentPurpuse,

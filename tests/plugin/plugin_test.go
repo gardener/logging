@@ -43,9 +43,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	promtest "github.com/prometheus/client_golang/prometheus/testutil"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	sigsclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
@@ -102,7 +100,7 @@ var _ = Describe("Plugin Integration Test", Ordered, func() {
 			// Manually trigger reconciliation for each cluster
 			Expect(testCtx.fakeClient.Create(context.Background(), cluster)).To(Succeed())
 			_, reconcileErr := testCtx.controller.Reconcile(context.Background(), ctrl.Request{
-				NamespacedName: k8stypes.NamespacedName{Name: clusterName},
+				Name: clusterName,
 			})
 			Expect(reconcileErr).NotTo(HaveOccurred())
 		}
@@ -266,9 +264,7 @@ func createPluginConfig(tmpDir string) *config.Config {
 func createTestCluster(name, purpose string, hibernated bool) *extensionsv1alpha1.Cluster {
 	shootPurpose := gardencorev1beta1.ShootPurpose(purpose)
 	shoot := &gardencorev1beta1.Shoot{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
+		Name: name,
 		Spec: gardencorev1beta1.ShootSpec{
 			Purpose: &shootPurpose,
 			Hibernation: &gardencorev1beta1.Hibernation{
@@ -287,9 +283,7 @@ func createTestCluster(name, purpose string, hibernated bool) *extensionsv1alpha
 	shootRaw, _ := json.Marshal(shoot)
 
 	cluster := &extensionsv1alpha1.Cluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: name,
-		},
+		Name: name,
 		Spec: extensionsv1alpha1.ClusterSpec{
 			Shoot: runtime.RawExtension{Raw: shootRaw},
 		},

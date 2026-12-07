@@ -16,9 +16,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	promtest "github.com/prometheus/client_golang/prometheus/testutil"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -697,7 +695,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 			defer ctl.Stop()
 
 			// Manually trigger reconciliation for the cluster
-			_, err = ctl.Reconcile(ctx, ctrl.Request{NamespacedName: k8stypes.NamespacedName{Name: cluster.Name}})
+			_, err = ctl.Reconcile(ctx, ctrl.Request{Name: cluster.Name})
 			Expect(err).NotTo(HaveOccurred())
 
 			// Verify that the controller has the client
@@ -774,9 +772,9 @@ var _ = Describe("OutputPlugin plugin", func() {
 			defer ctl.Stop()
 
 			// Manually trigger reconciliation for both clusters
-			_, err = ctl.Reconcile(ctx, ctrl.Request{NamespacedName: k8stypes.NamespacedName{Name: cluster1.Name}})
+			_, err = ctl.Reconcile(ctx, ctrl.Request{Name: cluster1.Name})
 			Expect(err).NotTo(HaveOccurred())
-			_, err = ctl.Reconcile(ctx, ctrl.Request{NamespacedName: k8stypes.NamespacedName{Name: cluster2.Name}})
+			_, err = ctl.Reconcile(ctx, ctrl.Request{Name: cluster2.Name})
 			Expect(err).NotTo(HaveOccurred())
 
 			// Verify both clients exist
@@ -838,7 +836,7 @@ var _ = Describe("OutputPlugin plugin", func() {
 			defer ctl.Stop()
 
 			// Manually trigger reconciliation for the cluster
-			_, err = ctl.Reconcile(ctx, ctrl.Request{NamespacedName: k8stypes.NamespacedName{Name: cluster.Name}})
+			_, err = ctl.Reconcile(ctx, ctrl.Request{Name: cluster.Name})
 			Expect(err).NotTo(HaveOccurred())
 
 			// Client should exist but may be in hibernated state
@@ -934,9 +932,7 @@ func (*noClientController) Reconcile(_ context.Context, _ ctrl.Request) (ctrl.Re
 func createTestCluster(namespace, purpose string, hibernated bool) *extensionsv1alpha1.Cluster {
 	shootPurpose := gardencorev1beta1.ShootPurpose(purpose)
 	shoot := &gardencorev1beta1.Shoot{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespace,
-		},
+		Name: namespace,
 		Spec: gardencorev1beta1.ShootSpec{
 			Purpose: &shootPurpose,
 			Hibernation: &gardencorev1beta1.Hibernation{
@@ -954,9 +950,7 @@ func createTestCluster(namespace, purpose string, hibernated bool) *extensionsv1
 	shootRaw, _ := json.Marshal(shoot)
 
 	cluster := &extensionsv1alpha1.Cluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespace,
-		},
+		Name: namespace,
 		Spec: extensionsv1alpha1.ClusterSpec{
 			Shoot: runtime.RawExtension{Raw: shootRaw},
 		},
