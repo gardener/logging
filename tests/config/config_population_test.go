@@ -4,21 +4,13 @@
 package config_test
 
 import (
-	"bytes"
-	"context"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
-	"text/template"
-	"time"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
 )
 
 const pluginSoPath = "../../build/output_plugin.so"
@@ -62,6 +54,9 @@ var expectedFields = [][2]string{
 	{"RetryMaxElapsedTime", "5m0s"},
 	// HTTP proxy
 	{"HTTPProxy", "http://proxy.example.com:8080"},
+	// Schema-only OTLP fields (mapstructure:"-", never decoded, always zero-valued)
+	{"HTTPPath", ""},
+	{"DeletedClientTimeExpiration", ""},
 	// TLS config
 	{"TLSCertFile", "/etc/ssl/certs/test.crt"},
 	{"TLSKeyFile", "/etc/ssl/private/test.key"},
@@ -109,37 +104,8 @@ var _ = Describe("Config population", func() {
 		{name: "classic .conf format", configExt: "conf"},
 	} {
 		It("populates all config fields correctly from "+tc.name, func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
-			defer cancel()
-
-			buildDir := GinkgoT().TempDir()
-
-			// .dockerignore excludes tests/, so both files must be physically
-			// copied into the temp build directory.
-			copyFile(pluginSoPath, filepath.Join(buildDir, "output_plugin.so"))
-			copyFile("testdata/config."+tc.configExt, filepath.Join(buildDir, "config"))
-
-			var df bytes.Buffer
-			Expect(template.Must(template.ParseFiles("testdata/Dockerfile")).Execute(&df, struct{ ConfigExt string }{tc.configExt})).To(Succeed())
-			Expect(os.WriteFile(filepath.Join(buildDir, "Dockerfile"), df.Bytes(), 0o600)).To(Succeed())
-
-			container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-				Context:    buildDir,
-				Dockerfile: "Dockerfile",
-				KeepImage:  false,
-				WaitingFor: wait.ForLog("Plugin Config End").WithStartupTimeout(60 * time.Second),
-				Started:    true,
-			})
-			Expect(err).NotTo(HaveOccurred())
-			defer func() { _ = container.Terminate(context.Background()) }()
-
-			logs, err := container.Logs(ctx)
-			Expect(err).NotTo(HaveOccurred())
-			output, err := io.ReadAll(logs)
-			Expect(err).NotTo(HaveOccurred())
-			lines := strings.Split(string(output), "\n")
-			_, _ = GinkgoWriter.Write(output)
-			AddReportEntry("container logs", string(output))
+			lines, output, teardown := startContainerAndGetLogs(tc.configExt)
+			defer teardown()
 
 			// Check if the number of configuration options match.
 			var configLines []string
@@ -160,7 +126,7 @@ var _ = Describe("Config population", func() {
 			Expect(len(configLines)).
 				To(
 					Equal(len(expectedFields)),
-					"number of dumped config fields (%d) does not match expectedFields (%d) — a field may be missing from the test",
+					"number of dumped config fields (%d) does not match expectedFields (%d) - a field may be missing from the test",
 					len(configLines), len(expectedFields),
 				)
 

@@ -11,15 +11,15 @@ import (
 
 // ControllerConfig hold the configuration fot the Vali client controller
 type ControllerConfig struct {
-	ControllerSyncTimeout time.Duration `mapstructure:"controller_sync_timeout"`
+	ControllerSyncTimeout time.Duration `mapstructure:"controller_sync_timeout" flbname:"controller_sync_timeout" flbdefaultvalue:"1m0s" flbdescription:"Controller sync timeout"`
 	// DynamicHostPath is the raw JSON object string describing where to extract the
 	// dynamic host from a record. Use ParseDynamicHostPath to get the parsed map.
-	DynamicHostPath  string `mapstructure:"dynamic_host_path"`
-	DynamicHostRegex string `mapstructure:"dynamic_host_regex"`
+	DynamicHostPath  string `mapstructure:"dynamic_host_path" flbname:"dynamic_host_path" flbdefaultvalue:"" flbdescription:"Dynamic host path JSON"`
+	DynamicHostRegex string `mapstructure:"dynamic_host_regex" flbname:"dynamic_host_regex" flbdefaultvalue:".*" flbdescription:"Dynamic host regex"`
 	// DynamicHostPrefix is the prefix of the dynamic host endpoint
-	DynamicHostPrefix string `mapstructure:"dynamic_host_prefix"`
+	DynamicHostPrefix string `mapstructure:"dynamic_host_prefix" flbname:"dynamic_host_prefix" flbdefaultvalue:"" flbdescription:"Dynamic host prefix"`
 	// DynamicHostSuffix is the suffix of the dynamic host endpoint
-	DynamicHostSuffix string `mapstructure:"dynamic_host_suffix"`
+	DynamicHostSuffix string `mapstructure:"dynamic_host_suffix" flbname:"dynamic_host_suffix" flbdefaultvalue:"" flbdescription:"Dynamic host suffix"`
 	// ShootControllerClientConfig configure to whether to send or not the log to the shoot backend for a particular shoot state.
 	ShootControllerClientConfig ShootControllerClientConfiguration `mapstructure:",squash"`
 	// SeedControllerClientConfig configure to whether to send or not the log to the seed backend for a particular shoot state.
@@ -29,16 +29,16 @@ type ControllerConfig struct {
 	// When enabled, the controller creates dynamic clients based on OpenTelemetryCollector resources
 	// instead of Gardener Cluster resources. This is mutually exclusive with Cluster watching.
 	// Default: false (Cluster mode)
-	WatchOpenTelemetryCollector bool `mapstructure:"watch_open_telemetry_collector"`
+	WatchOpenTelemetryCollector bool `mapstructure:"watch_open_telemetry_collector" flbname:"watch_open_telemetry_collector" flbdefaultvalue:"false" flbdescription:"Watch OpenTelemetryCollector resources instead of Cluster resources"`
 	// OpenTelemetryCollectorLabelSelector is a label selector to filter OpenTelemetryCollector resources.
 	// Only collectors matching this selector will be considered for dynamic client creation.
 	// Example: "app.kubernetes.io/managed-by=gardener"
-	OpenTelemetryCollectorLabelSelector string `mapstructure:"open_telemetry_collector_label_selector"`
+	OpenTelemetryCollectorLabelSelector string `mapstructure:"open_telemetry_collector_label_selector" flbname:"open_telemetry_collector_label_selector" flbdefaultvalue:"" flbdescription:"Label selector for OpenTelemetryCollector resources"`
 	// OpenTelemetryCollectorNamespaceLabelSelector is a label selector to filter namespaces.
 	// Only OpenTelemetryCollector resources in namespaces matching this selector will be considered.
 	// Additionally, the namespace name must match DynamicHostRegex.
 	// When empty, all namespaces are considered (no filtering).
-	OpenTelemetryCollectorNamespaceLabelSelector string `mapstructure:"open_telemetry_collector_namespace_label_selector"`
+	OpenTelemetryCollectorNamespaceLabelSelector string `mapstructure:"open_telemetry_collector_namespace_label_selector" flbname:"open_telemetry_collector_namespace_label_selector" flbdefaultvalue:"" flbdescription:"Namespace label selector for OpenTelemetryCollector resources"`
 }
 
 // ParseDynamicHostPath parses the raw DynamicHostPath JSON object string into a map.
@@ -63,29 +63,29 @@ func (c ControllerConfig) ParseDynamicHostPath() (map[string]any, error) {
 // ShootControllerClientConfiguration contains flags which
 // mutes/unmutes Shoot's Vali for a given Shoot state.
 type ShootControllerClientConfiguration struct {
-	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_shoot_when_is_in_creation_state"`
-	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_shoot_when_is_in_ready_state"`
-	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernating_state"`
-	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernated_state"`
-	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_shoot_when_is_in_waking_state"`
-	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_shoot_when_is_in_deletion_state"`
-	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_shoot_when_is_in_deleted_state"`
-	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_shoot_when_is_in_restore_state"`
-	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_shoot_when_is_in_migration_state"`
+	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_shoot_when_is_in_creation_state" flbname:"send_logs_to_shoot_when_is_in_creation_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in creation state"`
+	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_shoot_when_is_in_ready_state" flbname:"send_logs_to_shoot_when_is_in_ready_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in ready state"`
+	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernating_state" flbname:"send_logs_to_shoot_when_is_in_hibernating_state" flbdefaultvalue:"false" flbdescription:"Send logs to shoot in hibernating state"`
+	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_shoot_when_is_in_hibernated_state" flbname:"send_logs_to_shoot_when_is_in_hibernated_state" flbdefaultvalue:"false" flbdescription:"Send logs to shoot in hibernated state"`
+	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_shoot_when_is_in_waking_state" flbname:"send_logs_to_shoot_when_is_in_waking_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in waking state"`
+	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_shoot_when_is_in_deletion_state" flbname:"send_logs_to_shoot_when_is_in_deletion_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in deletion state"`
+	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_shoot_when_is_in_deleted_state" flbname:"send_logs_to_shoot_when_is_in_deleted_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in deleted state"`
+	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_shoot_when_is_in_restore_state" flbname:"send_logs_to_shoot_when_is_in_restore_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in restore state"`
+	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_shoot_when_is_in_migration_state" flbname:"send_logs_to_shoot_when_is_in_migration_state" flbdefaultvalue:"true" flbdescription:"Send logs to shoot in migration state"`
 }
 
 // SeedControllerClientConfiguration contains flags which
 // mutes/unmutes Seed's Vali for a given Shoot state.
 type SeedControllerClientConfiguration struct {
-	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_creation_state"`
-	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_ready_state"`
-	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernating_state"`
-	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernated_state"`
-	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_waking_state"`
-	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deletion_state"`
-	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deleted_state"`
-	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_restore_state"`
-	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_migration_state"`
+	SendLogsWhenIsInCreationState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_creation_state" flbname:"send_logs_to_seed_when_shoot_is_in_creation_state" flbdefaultvalue:"true" flbdescription:"Send logs to seed when shoot is in creation state"`
+	SendLogsWhenIsInReadyState       bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_ready_state" flbname:"send_logs_to_seed_when_shoot_is_in_ready_state" flbdefaultvalue:"false" flbdescription:"Send logs to seed when shoot is in ready state"`
+	SendLogsWhenIsInHibernatingState bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernating_state" flbname:"send_logs_to_seed_when_shoot_is_in_hibernating_state" flbdefaultvalue:"false" flbdescription:"Send logs to seed when shoot is in hibernating state"`
+	SendLogsWhenIsInHibernatedState  bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_hibernated_state" flbname:"send_logs_to_seed_when_shoot_is_in_hibernated_state" flbdefaultvalue:"false" flbdescription:"Send logs to seed when shoot is in hibernated state"`
+	SendLogsWhenIsInWakingState      bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_waking_state" flbname:"send_logs_to_seed_when_shoot_is_in_waking_state" flbdefaultvalue:"false" flbdescription:"Send logs to seed when shoot is in waking state"`
+	SendLogsWhenIsInDeletionState    bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deletion_state" flbname:"send_logs_to_seed_when_shoot_is_in_deletion_state" flbdefaultvalue:"true" flbdescription:"Send logs to seed when shoot is in deletion state"`
+	SendLogsWhenIsInDeletedState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_deleted_state" flbname:"send_logs_to_seed_when_shoot_is_in_deleted_state" flbdefaultvalue:"true" flbdescription:"Send logs to seed when shoot is in deleted state"`
+	SendLogsWhenIsInRestoreState     bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_restore_state" flbname:"send_logs_to_seed_when_shoot_is_in_restore_state" flbdefaultvalue:"true" flbdescription:"Send logs to seed when shoot is in restore state"`
+	SendLogsWhenIsInMigrationState   bool `mapstructure:"send_logs_to_seed_when_shoot_is_in_migration_state" flbname:"send_logs_to_seed_when_shoot_is_in_migration_state" flbdefaultvalue:"true" flbdescription:"Send logs to seed when shoot is in migration state"`
 }
 
 // SeedControllerClientConfig is the default controller client configuration
