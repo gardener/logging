@@ -50,7 +50,7 @@ func FLBPluginRegister(ctx unsafe.Pointer) int {
 		ctx,
 		output.WithName("gardener"),
 		output.WithDescription("Ship fluent-bit logs to an Output"),
-		output.WithConfigMap(pluginConfigSchema),
+		output.WithConfigMap(app.Inst().ConfigSchema),
 	)
 }
 
@@ -62,6 +62,8 @@ func FLBPluginRegister(ctx unsafe.Pointer) int {
 func FLBPluginInit(ctx unsafe.Pointer) int {
 	a := app.Inst()
 	logger := a.Logger
+
+	dumpSchema()
 
 	// shall create only if not found in the context and in plugins slice
 	if id := output.FLBPluginGetContext(ctx); id != nil && a.PluginsRegistry.Contains(id.(string)) {
@@ -84,9 +86,7 @@ func FLBPluginInit(ctx unsafe.Pointer) int {
 		logger = log.New(cfg.PluginConfig.LogLevel)
 	}
 
-	logger.Info("[flb-go] =====   Plugin Config Start   =====")
 	dumpConfiguration(reflect.ValueOf(*cfg))
-	logger.Info("[flb-go] =====   Plugin Config End   =====")
 
 	if cfg.PluginConfig.Pprof {
 		setPprofProfile()
