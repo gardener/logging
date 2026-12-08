@@ -14,11 +14,11 @@ import (
 
 // DQueConfig contains the dqueue settings
 type DQueConfig struct {
-	DQueDir         string `mapstructure:"dque_dir"`
-	DQueSegmentSize int    `mapstructure:"dque_segment_size"`
+	DQueDir         string `mapstructure:"dque_dir" flbname:"dque_dir" flbdefaultvalue:"/tmp/flb-storage" flbdescription:"DQue storage directory"`
+	DQueSegmentSize int    `mapstructure:"dque_segment_size" flbname:"dque_segment_size" flbdefaultvalue:"500" flbdescription:"DQue segment size"`
 	// DQueSync is the raw sync mode ("normal" or "full"). Use IsSync to get the derived bool.
-	DQueSync string `mapstructure:"dque_sync"`
-	DQueName string `mapstructure:"dque_name"`
+	DQueSync string `mapstructure:"dque_sync" flbname:"dque_sync" flbdefaultvalue:"normal" flbdescription:"DQue sync mode (normal or full)"`
+	DQueName string `mapstructure:"dque_name" flbname:"dque_name" flbdefaultvalue:"dque" flbdescription:"DQue name"`
 }
 
 // DefaultDQueConfig holds dque configurations for the buffer
@@ -48,54 +48,59 @@ func (c DQueConfig) ValidateDQueSync() error {
 
 // OTLPConfig holds configuration for otlp endpoint
 type OTLPConfig struct {
-	Endpoint        string        `mapstructure:"endpoint"`
-	EndpointURL     string        `mapstructure:"endpoint_url"`
-	EndpointURLPath string        `mapstructure:"endpoint_url_path"`
-	Insecure        bool          `mapstructure:"insecure"`
-	Compression     int           `mapstructure:"compression"`
-	Timeout         time.Duration `mapstructure:"timeout"`
+	Endpoint        string        `mapstructure:"endpoint" flbname:"endpoint" flbdefaultvalue:"localhost:4317" flbdescription:"OTLP gRPC endpoint"`
+	EndpointURL     string        `mapstructure:"endpoint_url" flbname:"endpoint_url" flbdefaultvalue:"" flbdescription:"OTLP HTTP endpoint URL"`
+	EndpointURLPath string        `mapstructure:"endpoint_url_path" flbname:"endpoint_url_path" flbdefaultvalue:"/v1/logs" flbdescription:"OTLP HTTP endpoint path"`
+	Insecure        bool          `mapstructure:"insecure" flbname:"insecure" flbdefaultvalue:"false" flbdescription:"Disable TLS"`
+	Compression     int           `mapstructure:"compression" flbname:"compression" flbdefaultvalue:"0" flbdescription:"Compression type (0=none, 1=gzip)"`
+	Timeout         time.Duration `mapstructure:"timeout" flbname:"timeout" flbdefaultvalue:"30s" flbdescription:"Export timeout"`
 	// Headers is a raw JSON object string of additional headers. Use ParseHeaders to get the map.
-	Headers string `mapstructure:"headers"`
+	Headers string `mapstructure:"headers" flbname:"headers" flbdefaultvalue:"" flbdescription:"Additional headers as JSON object"`
 
 	DQueConfig DQueConfig `mapstructure:",squash"`
 
 	// Batch Processor configuration fields
-	DQueBatchProcessorMaxQueueSize     int           `mapstructure:"dque_batch_processor_max_queue_size"`
-	DQueBatchProcessorMaxBatchSize     int           `mapstructure:"dque_batch_processor_max_batch_size"`
-	DQueBatchProcessorExportTimeout    time.Duration `mapstructure:"dque_batch_processor_export_timeout"`
-	DQueBatchProcessorExportInterval   time.Duration `mapstructure:"dque_batch_processor_export_interval"`
-	DQueBatchProcessorExportBufferSize int           `mapstructure:"dque_batch_processor_export_buffer_size"`
+	DQueBatchProcessorMaxQueueSize     int           `mapstructure:"dque_batch_processor_max_queue_size" flbname:"dque_batch_processor_max_queue_size" flbdefaultvalue:"512" flbdescription:"DQue batch processor max queue size"`
+	DQueBatchProcessorMaxBatchSize     int           `mapstructure:"dque_batch_processor_max_batch_size" flbname:"dque_batch_processor_max_batch_size" flbdefaultvalue:"256" flbdescription:"DQue batch processor max batch size"`
+	DQueBatchProcessorExportTimeout    time.Duration `mapstructure:"dque_batch_processor_export_timeout" flbname:"dque_batch_processor_export_timeout" flbdefaultvalue:"30s" flbdescription:"DQue batch processor export timeout"`
+	DQueBatchProcessorExportInterval   time.Duration `mapstructure:"dque_batch_processor_export_interval" flbname:"dque_batch_processor_export_interval" flbdefaultvalue:"1s" flbdescription:"DQue batch processor export interval"`
+	DQueBatchProcessorExportBufferSize int           `mapstructure:"dque_batch_processor_export_buffer_size" flbname:"dque_batch_processor_export_buffer_size" flbdefaultvalue:"10" flbdescription:"DQue batch processor export buffer size"`
 
 	// Retry configuration fields
-	RetryEnabled         bool          `mapstructure:"retry_enabled"`
-	RetryInitialInterval time.Duration `mapstructure:"retry_initial_interval"`
-	RetryMaxInterval     time.Duration `mapstructure:"retry_max_interval"`
-	RetryMaxElapsedTime  time.Duration `mapstructure:"retry_max_elapsed_time"`
+	RetryEnabled         bool          `mapstructure:"retry_enabled" flbname:"retry_enabled" flbdefaultvalue:"true" flbdescription:"Enable export retry"`
+	RetryInitialInterval time.Duration `mapstructure:"retry_initial_interval" flbname:"retry_initial_interval" flbdefaultvalue:"5s" flbdescription:"Initial retry interval"`
+	RetryMaxInterval     time.Duration `mapstructure:"retry_max_interval" flbname:"retry_max_interval" flbdefaultvalue:"30s" flbdescription:"Maximum retry interval"`
+	RetryMaxElapsedTime  time.Duration `mapstructure:"retry_max_elapsed_time" flbname:"retry_max_elapsed_time" flbdefaultvalue:"1m0s" flbdescription:"Maximum total retry time"`
 
 	// Throttle configuration fields
-	ThrottleEnabled        bool `mapstructure:"throttle_enabled"`
-	ThrottleRequestsPerSec int  `mapstructure:"throttle_requests_per_sec"` // Maximum requests per second, 0 means no limit
+	ThrottleEnabled        bool `mapstructure:"throttle_enabled" flbname:"throttle_enabled" flbdefaultvalue:"false" flbdescription:"Enable request throttling"`
+	ThrottleRequestsPerSec int  `mapstructure:"throttle_requests_per_sec" flbname:"throttle_requests_per_sec" flbdefaultvalue:"0" flbdescription:"Max requests per second (0=unlimited)"` // Maximum requests per second, 0 means no limit
 
 	// SDK BatchProcessor configuration fields
 	// When UseSDKBatchProcessor is true, uses OTEL SDK BatchProcessor instead of DQueBatchProcessor
 	// SDK BatchProcessor is in-memory only (no disk persistence) but follows OTEL standards
-	UseSDKBatchProcessor       bool          `mapstructure:"use_sdk_batch_processor"`
-	SDKBatchMaxQueueSize       int           `mapstructure:"sdk_batch_max_queue_size"`
-	SDKBatchExportTimeout      time.Duration `mapstructure:"sdk_batch_export_timeout"`
-	SDKBatchExportInterval     time.Duration `mapstructure:"sdk_batch_export_interval"`
-	SDKBatchExportMaxBatchSize int           `mapstructure:"sdk_batch_export_max_batch_size"`
+	UseSDKBatchProcessor       bool          `mapstructure:"use_sdk_batch_processor" flbname:"use_sdk_batch_processor" flbdefaultvalue:"false" flbdescription:"Use OTEL SDK batch processor instead of DQue"`
+	SDKBatchMaxQueueSize       int           `mapstructure:"sdk_batch_max_queue_size" flbname:"sdk_batch_max_queue_size" flbdefaultvalue:"2048" flbdescription:"SDK batch processor max queue size"`
+	SDKBatchExportTimeout      time.Duration `mapstructure:"sdk_batch_export_timeout" flbname:"sdk_batch_export_timeout" flbdefaultvalue:"30s" flbdescription:"SDK batch export timeout"`
+	SDKBatchExportInterval     time.Duration `mapstructure:"sdk_batch_export_interval" flbname:"sdk_batch_export_interval" flbdefaultvalue:"1s" flbdescription:"SDK batch export interval"`
+	SDKBatchExportMaxBatchSize int           `mapstructure:"sdk_batch_export_max_batch_size" flbname:"sdk_batch_export_max_batch_size" flbdefaultvalue:"512" flbdescription:"SDK batch max export batch size"`
 
 	// HTTPProxy is the proxy URL for HTTP transport
-	HTTPProxy string `mapstructure:"http_proxy"`
+	HTTPProxy string `mapstructure:"http_proxy" flbname:"http_proxy" flbdefaultvalue:"" flbdescription:"OTLP HTTP proxy"`
+
+	// HTTPPath and DeletedClientTimeExpiration are declared for schema completeness,
+	// but have no processing behavior.
+	HTTPPath                    string `mapstructure:"-" flbname:"http_path" flbdefaultvalue:"" flbdescription:"OTLP HTTP path override"`
+	DeletedClientTimeExpiration string `mapstructure:"-" flbname:"deleted_client_time_expiration" flbdefaultvalue:"" flbdescription:"Time after which a deleted client is expired"`
 
 	// TLS configuration fields
-	TLSCertFile           string `mapstructure:"tls_cert_file"`
-	TLSKeyFile            string `mapstructure:"tls_key_file"`
-	TLSCAFile             string `mapstructure:"tls_ca_file"`
-	TLSServerName         string `mapstructure:"tls_server_name"`
-	TLSInsecureSkipVerify bool   `mapstructure:"tls_insecure_skip_verify"`
-	TLSMinVersion         string `mapstructure:"tls_min_version"`
-	TLSMaxVersion         string `mapstructure:"tls_max_version"`
+	TLSCertFile           string `mapstructure:"tls_cert_file" flbname:"tls_cert_file" flbdefaultvalue:"" flbdescription:"TLS client certificate file"`
+	TLSKeyFile            string `mapstructure:"tls_key_file" flbname:"tls_key_file" flbdefaultvalue:"" flbdescription:"TLS client key file"`
+	TLSCAFile             string `mapstructure:"tls_ca_file" flbname:"tls_ca_file" flbdefaultvalue:"" flbdescription:"TLS CA certificate file"`
+	TLSServerName         string `mapstructure:"tls_server_name" flbname:"tls_server_name" flbdefaultvalue:"" flbdescription:"TLS server name override"`
+	TLSInsecureSkipVerify bool   `mapstructure:"tls_insecure_skip_verify" flbname:"tls_insecure_skip_verify" flbdefaultvalue:"false" flbdescription:"Skip TLS certificate verification"`
+	TLSMinVersion         string `mapstructure:"tls_min_version" flbname:"tls_min_version" flbdefaultvalue:"1.2" flbdescription:"Minimum TLS version"`
+	TLSMaxVersion         string `mapstructure:"tls_max_version" flbname:"tls_max_version" flbdefaultvalue:"" flbdescription:"Maximum TLS version"`
 }
 
 // DefaultOTLPConfig holds the default configuration for OTLP
