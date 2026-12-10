@@ -92,7 +92,7 @@ func buildPluginConfigSchema(t reflect.Type) []output.ConfigMap {
 			continue
 		}
 
-		fieldType := output.FLB_CONFIG_MAP_STR
+		var fieldType int
 		switch {
 		case field.Type == reflect.TypeFor[time.Duration]():
 			fieldType = output.FLB_CONFIG_MAP_STR
@@ -100,6 +100,8 @@ func buildPluginConfigSchema(t reflect.Type) []output.ConfigMap {
 			fieldType = output.FLB_CONFIG_MAP_BOOL
 		case field.Type.Kind() >= reflect.Int && field.Type.Kind() <= reflect.Uint64:
 			fieldType = output.FLB_CONFIG_MAP_INT
+		default:
+			fieldType = output.FLB_CONFIG_MAP_STR
 		}
 
 		schema = append(schema, output.ConfigMap{

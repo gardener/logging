@@ -20,6 +20,7 @@ func configToStringMap(ctx unsafe.Pointer) map[string]string {
 			m[entry.Name] = v
 		}
 	}
+
 	return m
 }
 
@@ -32,6 +33,7 @@ func dumpConfiguration(cfg reflect.Value) {
 				if !fval.IsNil() {
 					app.Inst().Logger.Info("[flb-go]", field.Name, "configured")
 				}
+
 				continue
 			}
 
@@ -46,7 +48,7 @@ func dumpSchema() {
 	app.Inst().Logger.Info("[flb-go] =====   Plugin Schema Start   =====")
 	for _, entry := range app.Inst().ConfigSchema {
 		// Convert Fluent Bit configuration type constants into human-readable strings.
-		strEntryType := "str"
+		var strEntryType string
 		switch entry.Type {
 		case output.FLB_CONFIG_MAP_BOOL:
 			strEntryType = "bool"

@@ -184,10 +184,11 @@ func buildClusterReconciler(
 		metricsSetup: ms,
 	}
 
-	if err := ctrl.NewControllerManagedBy(mgr).
+	err = ctrl.NewControllerManagedBy(mgr).
 		For(&extensionsv1alpha1.Cluster{}).
 		Named(fmt.Sprintf("cluster-%s", uuid.NewUUID())).
-		Complete(reconciler); err != nil {
+		Complete(reconciler)
+	if err != nil {
 		cancel()
 		seedClient.StopWait()
 

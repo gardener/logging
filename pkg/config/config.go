@@ -73,6 +73,7 @@ func ParseConfigFromStringMap(configMap map[string]string) (*Config, error) {
 	for k, v := range configMap {
 		interfaceMap[k] = v
 	}
+
 	return ParseConfig(interfaceMap)
 }
 
