@@ -175,10 +175,11 @@ func awaitController(
 			close(found)
 		})
 	}
-	if _, err := informer.AddEventHandler(clientgocache.ResourceEventHandlerFuncs{
+	_, err = informer.AddEventHandler(clientgocache.ResourceEventHandlerFuncs{
 		AddFunc:    func(o any) { check(o) },
 		UpdateFunc: func(_, o any) { check(o) },
-	}); err != nil {
+	})
+	if err != nil {
 		return nil, fmt.Errorf("failed to add event handler: %w", err)
 	}
 

@@ -182,9 +182,10 @@ func TestOutputPlugin(t *testing.T) {
 					Namespace: namespaceName,
 				}
 
-				if err := cfg.Client().Resources(namespaceName).Delete(ctx, job, func(options *metav1.DeleteOptions) {
+				err := cfg.Client().Resources(namespaceName).Delete(ctx, job, func(options *metav1.DeleteOptions) {
 					options.PropagationPolicy = ptr.To(metav1.DeletePropagationBackground)
-				}); err != nil {
+				})
+				if err != nil {
 					t.Logf("failed to delete job in namespace %s: %v", namespaceName, err)
 				}
 			}
@@ -274,9 +275,10 @@ func TestOutputPlugin(t *testing.T) {
 				Namespace: namespace,
 			}
 
-			if err := cfg.Client().Resources(namespace).Delete(ctx, job, func(options *metav1.DeleteOptions) {
+			err := cfg.Client().Resources(namespace).Delete(ctx, job, func(options *metav1.DeleteOptions) {
 				options.PropagationPolicy = ptr.To(metav1.DeletePropagationBackground)
-			}); err != nil {
+			})
+			if err != nil {
 				t.Logf("failed to delete job in namespace %s: %v", namespace, err)
 			}
 

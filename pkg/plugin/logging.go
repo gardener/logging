@@ -179,11 +179,12 @@ func (l *logging) SendRecord(log types.OutputEntry) error {
 	_, ok := record["kubernetes"]
 	if !ok && l.cfg.PluginConfig.KubernetesMetadata.FallbackToTagWhenMetadataIsMissing {
 		// Attempt to extract Kubernetes metadata from the tag
-		if err := extractKubernetesMetadataFromTag(
+		err := extractKubernetesMetadataFromTag(
 			record,
 			l.cfg.PluginConfig.KubernetesMetadata.TagKey,
 			l.extractKubernetesMetadataRegexp,
-		); err != nil {
+		)
+		if err != nil {
 			// Increment error metric if metadata extraction fails
 			l.metrics.Errors.WithLabelValues(metrics.ErrorCanNotExtractMetadataFromTag).Inc()
 			// Drop log entry if configured to do so when metadata is missing

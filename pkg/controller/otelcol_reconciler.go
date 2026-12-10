@@ -172,11 +172,12 @@ func buildOpenTelemetryCollectorReconciler(
 	// Build predicate for filtering OpenTelemetryCollector resources by label
 	labelPredicate := reconciler.buildLabelPredicate()
 
-	if err = ctrl.NewControllerManagedBy(mgr).
+	err = ctrl.NewControllerManagedBy(mgr).
 		For(&otelcolv1beta1.OpenTelemetryCollector{}).
 		WithEventFilter(labelPredicate).
 		Named(fmt.Sprintf("otelcol-%s", uuid.NewUUID())).
-		Complete(reconciler); err != nil {
+		Complete(reconciler)
+	if err != nil {
 		cancel()
 
 		return nil, fmt.Errorf("failed to create controller: %w", err)
