@@ -24,6 +24,23 @@ This builds the plugin as a shared library at `build/output_plugin.so`.
 make event-logger
 ```
 
+### Running the Event Logger
+
+The `gardener-event-logger` watches Kubernetes events and streams them to stdout as JSON.
+
+In a Pod or Deployment spec:
+
+```yaml
+containers:
+  - name: event-logger
+    image: gardener/event-logger:<version>
+    args:
+      - --shoot-kubeconfig=/path/to/shoot-kubeconfig
+      - --shoot-event-namespaces=*
+```
+
+> **Note:** When using `*`, it must be used as a standalone value and cannot be combined with specific namespaces.
+
 ### Run Tests
 
 ```bash
