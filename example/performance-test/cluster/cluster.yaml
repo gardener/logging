@@ -358,7 +358,7 @@ spec:
           provider:
             type: aescbc
       gardener:
-        id: 0000000000000000000000000000000000000000000000000000000000000000
+        id: "0000000000000000000000000000000000000000000000000000000000000000"
         name: gardenlet-00000000000-00000
         version: v1.154.1
       hibernated: false
@@ -604,7 +604,7 @@ spec:
         status: "True"
         type: SeedSystemComponentsHealthy
       gardener:
-        id: 0000000000000000000000000000000000000000000000000000000000000000
+        id: "0000000000000000000000000000000000000000000000000000000000000000"
         name: gardenlet-00000000000-00000
         version: v1.154.1
       kubernetesVersion: v1.35.9
