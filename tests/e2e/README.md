@@ -45,9 +45,9 @@ Verifies that systemd journal logs from kubelet and containerd services are corr
 ## event-logger/basic
 
 Verifies that the event-logger component correctly captures Kubernetes events and forwards them to Victoria-Logs.
-- Deploys event-logger in the fluent-bit namespace with proper RBAC
-- Creates a test Kubernetes event in the fluent-bit namespace
-- Validates the event appears in Victoria-Logs
+- Deploys event-logger in the fluent-bit namespace with wildcard collection and cluster-wide RBAC
+- Creates one event each in the fluent-bit and default namespaces
+- Validates that both events appear in Victoria-Logs
 
 ## Dependencies
 
@@ -70,5 +70,5 @@ Or to execute a specific feature, run one of the following commands:
 go test -v ./tests/e2e/... -args --feature "seed/logs"
 go test -v ./tests/e2e/... -args --feature "shoot/logs"
 go test -v ./tests/e2e/... -args --feature "systemd/logs"
-go test -v ./tests/e2e/... -args --feature "event-logger/basic"
+go test -v ./tests/e2e/... -run '^TestEventLogger$'
 ```
