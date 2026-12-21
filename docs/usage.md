@@ -28,7 +28,12 @@ make event-logger
 
 The `gardener-event-logger` watches Kubernetes events and streams them to stdout as JSON.
 
-In a Pod or Deployment spec:
+| Flag | API server | Default namespaces |
+| --- | --- | --- |
+| `--seed-event-namespaces` | Seed | `kube-system` |
+| `--shoot-event-namespaces` | Shoot configured by `--shoot-kubeconfig` | `kube-system,default` |
+
+Pass a comma-separated list to watch specific namespaces. Use a standalone `*` to watch all namespaces on the selected cluster. For example, pass `--seed-event-namespaces='*'` or `--shoot-event-namespaces='*'` on the command line. In a Pod or Deployment spec, a cluster-wide Shoot watcher uses these arguments.
 
 ```yaml
 containers:
@@ -36,10 +41,12 @@ containers:
     image: gardener/event-logger:<version>
     args:
       - --shoot-kubeconfig=/path/to/shoot-kubeconfig
-      - --shoot-event-namespaces=*
+      - "--shoot-event-namespaces=*"
 ```
 
-> **Note:** When using `*`, it must be used as a standalone value and cannot be combined with specific namespaces.
+For `*`, use a ClusterRole and ClusterRoleBinding to grant the watcher cluster-wide `list` and `watch` on core `events`.
+
+On a shared Gardener Seed, keep the Seed watcher in each per-Shoot event logger scoped to that Shoot's control-plane namespace with `--seed-event-namespaces=<shoot-namespace>`. A Seed-side wildcard can expose events from other tenants' namespaces in that logger's output. If a Shoot itself serves as a Seed, use `--shoot-event-namespaces=*` with that Shoot's kubeconfig only when the log destination is authorized to receive events from every namespace on that Shoot.
 
 ### Run Tests
 
