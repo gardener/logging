@@ -352,6 +352,11 @@ func createFluentBitServiceAccount(ctx context.Context, logger logr.Logger, cfg 
 				Resources: []string{"clusters"},
 				Verbs:     []string{"get", "list", "watch"},
 			},
+			{
+				APIGroups: []string{"apiextensions.k8s.io"},
+				Resources: []string{"customresourcedefinitions"},
+				Verbs:     []string{"get", "list", "watch"},
+			},
 		},
 	}
 
