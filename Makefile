@@ -142,7 +142,7 @@ test: tidy
 
 .PHONY: e2e-tests
 e2e-tests: tidy
-	@KIND_PATH=$(shell go tool -modfile=$(TOOLS_MODFILE) -n kind) go tool -modfile=$(TOOLS_MODFILE) gotestsum $(REPO_ROOT)/tests/e2e
+	@KIND_PATH=$(shell go tool -modfile=$(TOOLS_MODFILE) -n kind) go tool -modfile=$(TOOLS_MODFILE) gotestsum --format standard-verbose $(REPO_ROOT)/tests/e2e
 
 .PHONY: check-go-fix
 check-go-fix: tidy
@@ -184,7 +184,7 @@ update-dependencies:
 		sed -i -E "s|(fluent-operator/fluent-bit:)v?[0-9]+\.[0-9]+\.[0-9]+|\1v$$FLB_VERSION|" tests/config/testdata/Dockerfile tests/e2e/main_test.go
 
 .PHONY: verify
-verify: check check-go-fix test
+verify: check check-go-fix test e2e-tests
 
 .PHONY: sast
 sast:
