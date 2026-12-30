@@ -90,7 +90,11 @@ func (o *Options) config(seedKubeAPIServerConfig *rest.Config, seedKubeClient *k
 	shootKubeAPIServerConfig *rest.Config, shootKubeClient *kubernetes.Clientset) (*events.GardenerEventWatcherConfig, error) {
 	config := &events.GardenerEventWatcherConfig{}
 
-	for _, namespace := range o.SeedEventWatcher.Namespaces {
+	if err := o.ApplyTo(config); err != nil {
+		return nil, err
+	}
+
+	for _, namespace := range config.SeedEventWatcherConfig.Namespaces {
 		config.SeedKubeInformerFactories = append(config.SeedKubeInformerFactories,
 			kubeinformers.NewSharedInformerFactoryWithOptions(
 				seedKubeClient,
@@ -100,7 +104,7 @@ func (o *Options) config(seedKubeAPIServerConfig *rest.Config, seedKubeClient *k
 	}
 
 	if o.ShootEventWatcher.Kubeconfig != "" {
-		for _, namespace := range o.ShootEventWatcher.Namespaces {
+		for _, namespace := range config.ShootEventWatcherConfig.Namespaces {
 			config.ShootKubeInformerFactories = append(config.ShootKubeInformerFactories,
 				kubeinformers.NewSharedInformerFactoryWithOptions(
 					shootKubeClient,
@@ -109,10 +113,6 @@ func (o *Options) config(seedKubeAPIServerConfig *rest.Config, seedKubeClient *k
 				),
 			)
 		}
-	}
-
-	if err := o.ApplyTo(config); err != nil {
-		return nil, err
 	}
 
 	return config, nil

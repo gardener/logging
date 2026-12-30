@@ -17,9 +17,10 @@ import (
 
 func TestEventLogger(t *testing.T) {
 	eventName := "test-event-logger"
-	eventMessage := "Test event for e2e event-logger validation"
+	eventMessage := "Test event for e2e event-logger validation in namespace "
+	eventNamespaces := []string{namespace, metav1.NamespaceDefault}
 
-	f1 := features.New("event-logger/basic").
+	feature := features.New("event-logger/basic").
 		WithLabel("type", "event-logger").
 		Setup(func(ctx context.Context, t *testing.T, cfg *envconf.Config) context.Context {
 			// Create event-logger service account and RBAC
@@ -37,37 +38,40 @@ func TestEventLogger(t *testing.T) {
 				t.Fatalf("event-logger Deployment is not ready: %v", err)
 			}
 
-			// Create a test event in the fluent-bit namespace
-			event := &corev1.Event{
-				Name:      eventName,
-				Namespace: namespace,
-				InvolvedObject: corev1.ObjectReference{
-					Kind:      "Namespace",
-					Name:      namespace,
-					Namespace: namespace,
-				},
-				Reason:  "TestEvent",
-				Message: eventMessage,
-				Type:    corev1.EventTypeNormal,
-				Source: corev1.EventSource{
-					Component: "e2e-test",
-				},
-				FirstTimestamp: metav1.Now(),
-				LastTimestamp:  metav1.Now(),
-				Count:          1,
-			}
+			for _, eventNamespace := range eventNamespaces {
+				event := &corev1.Event{
+					Name:      eventName,
+					Namespace: eventNamespace,
+					InvolvedObject: corev1.ObjectReference{
+						Kind:      "Namespace",
+						Name:      eventNamespace,
+						Namespace: eventNamespace,
+					},
+					Reason:  "TestEvent",
+					Message: eventMessage + eventNamespace,
+					Type:    corev1.EventTypeNormal,
+					Source: corev1.EventSource{
+						Component: "e2e-test",
+					},
+					FirstTimestamp: metav1.Now(),
+					LastTimestamp:  metav1.Now(),
+					Count:          1,
+				}
 
-			if err := cfg.Client().Resources(namespace).Create(ctx, event); err != nil {
-				t.Fatalf("failed to create event in namespace %s: %v", namespace, err)
-			}
+				if err := cfg.Client().Resources(eventNamespace).Create(ctx, event); err != nil {
+					t.Fatalf("failed to create event in namespace %s: %v", eventNamespace, err)
+				}
 
-			t.Logf("Created test event %s in namespace %s", eventName, namespace)
+				t.Logf("Created test event %s in namespace %s", eventName, eventNamespace)
+			}
 
 			return ctx
-		}).
-		Assess("event in victoria-logs", func(ctx context.Context, t *testing.T, cfg *envconf.Config) context.Context {
+		})
+
+	for _, eventNamespace := range eventNamespaces {
+		feature.Assess("event from "+eventNamespace+" in victoria-logs", func(ctx context.Context, t *testing.T, cfg *envconf.Config) context.Context {
 			// Query victoria-logs for the test event
-			query := fmt.Sprintf(`k8s.namespace.name:="%s" k8s.container.name:="event-logger" "%s" | count()`, namespace, eventMessage)
+			query := fmt.Sprintf(`k8s.namespace.name:="%s" k8s.container.name:="event-logger" "%s" | count()`, namespace, eventMessage+eventNamespace)
 
 			// Retry query for up to 60 seconds
 			timeout := time.After(60 * time.Second)
@@ -77,7 +81,7 @@ func TestEventLogger(t *testing.T) {
 			for {
 				select {
 				case <-timeout:
-					t.Fatal("timeout waiting for event to appear in victoria-logs")
+					t.Fatalf("timeout waiting for event from %s to appear in victoria-logs", eventNamespace)
 				case <-ticker.C:
 					response, err := queryCurl(ctx, cfg, namespace, query)
 					if err != nil {
@@ -102,10 +106,10 @@ func TestEventLogger(t *testing.T) {
 					t.Logf("Event not found yet in victoria-logs, count=%d, retrying...", count)
 				}
 			}
-		}).Feature()
+		})
+	}
 
-	// test feature
-	testenv.Test(t, f1)
+	testenv.Test(t, feature.Feature())
 }
 
 // createEventLoggerServiceAccount creates a ServiceAccount and RBAC for event-logger
@@ -187,7 +191,7 @@ func createEventLoggerDeployment(ctx context.Context, cfg *envconf.Config, names
 							Image:           eventLoggerImage,
 							ImagePullPolicy: corev1.PullNever,
 							Args: []string{
-								fmt.Sprintf("--seed-event-namespaces=%s", namespace),
+								"--seed-event-namespaces=*",
 							},
 							Resources: corev1.ResourceRequirements{
 								Limits: corev1.ResourceList{
