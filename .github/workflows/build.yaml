@@ -79,6 +79,32 @@ jobs:
       ocm-labels: ${{ toJSON(matrix.args.ocm-labels) }}
       extra-tags: latest
 
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: gardener/cc-utils/.github/actions/trusted-checkout@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: 'go.mod'
+      - name: unit-tests
+        run: |
+          set -eu
+          make test
+
+  e2e-tests:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: gardener/cc-utils/.github/actions/trusted-checkout@00522ef3e8504bc7be46394a239a390f112336f6 # 1.2883.0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: 'go.mod'
+      - name: e2e-tests
+        run: |
+          set -eu
+          make e2e-tests
+
   verify:
     runs-on: ubuntu-latest
     steps:
